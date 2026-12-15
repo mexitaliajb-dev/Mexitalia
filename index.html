@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MEXITALIA POS — نظام إدارة المطعم الشامل</title>
+  <title>MEXITALIA POS — Complete Restaurant Management System</title>
 
   <!-- Firebase SDK -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -21,7 +21,6 @@
       --green: #10b981;
       --red: #ef4444;
       --blue: #3b82f6;
-      --purple: #8b5cf6;
     }
 
     * {
@@ -149,7 +148,7 @@
 
     .tables-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(125px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
       gap: 10px;
     }
 
@@ -276,7 +275,7 @@
 
     .stats {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
       gap: 12px;
       margin-bottom: 16px;
     }
@@ -326,121 +325,121 @@
   <header>
     <div>
       <div class="brand">MEXITALIA POS</div>
-      <div class="sub">نظام المطعم الشامل — منيو، طاولات، كاشير، دفع، طباعة وتقارير</div>
+      <div class="sub">Complete Restaurant System — Menu, Tables, Cashier, Payments, Print &amp; Reports</div>
     </div>
     <div class="tabs">
-      <button class="tab-btn active" onclick="switchTab('posTab', this)">المنيو والطلب</button>
-      <button class="tab-btn" onclick="switchTab('cashierTab', this)">الكاشير والدفع</button>
-      <button class="tab-btn" onclick="switchTab('adminTab', this)">الإدارة والتقارير</button>
+      <button class="tab-btn active" onclick="switchTab('posTab', this)">Menu &amp; Order</button>
+      <button class="tab-btn" onclick="switchTab('cashierTab', this)">Cashier &amp; Payments</button>
+      <button class="tab-btn" onclick="switchTab('adminTab', this)">Admin &amp; Reports</button>
     </div>
   </header>
 
   <div class="container">
-    <!-- قسم المنيو والطلب والطاولات -->
+    <!-- Menu, Tables & Order Section -->
     <div id="posTab" class="section active">
       <div class="card">
-        <h3>اختيار الطاولة أو نوع الخدمة</h3>
+        <h3>Select Table or Service Type</h3>
         <div id="tablesGrid" class="tables-grid"></div>
       </div>
 
       <div class="grid-2">
         <div class="card">
-          <h3>قائمة الطعام (المنيو)</h3>
-          <input type="text" id="searchInput" placeholder="ابحث عن صنف..." oninput="renderMenu()" />
+          <h3>Restaurant Menu</h3>
+          <input type="text" id="searchInput" placeholder="Search menu items..." oninput="renderMenu()" />
           <div id="catsBar" class="cats"></div>
           <div id="menuList"></div>
         </div>
 
         <div class="card">
-          <h3>سلة الطلب الحالي</h3>
+          <h3>Current Order Cart</h3>
           <div class="sub" style="margin-bottom:10px;">
-            المكان المختار: <strong id="selectedTableLabel">طاولة 1</strong>
+            Selected Location: <strong id="selectedTableLabel">Table 1</strong>
           </div>
           <div id="cartItems"></div>
           <hr style="border-color:var(--border); margin:12px 0;" />
 
-          <label class="sub">ملاحظات الطلب (اختياري)</label>
-          <input type="text" id="orderNotes" placeholder="مثال: بدون صوص حار، زيادة جبن..." />
+          <label class="sub">Order Notes (Optional)</label>
+          <input type="text" id="orderNotes" placeholder="e.g., No spicy sauce, extra cheese..." />
 
-          <label class="sub">طريقة الدفع</label>
+          <label class="sub">Payment Method</label>
           <select id="paymentMethod">
-            <option value="كاش (Cash)">كاش (Cash)</option>
-            <option value="QRPay / محفظة إلكترونية">QRPay / محفظة إلكترونية</option>
-            <option value="بطاقة بنكية (Card)">بطاقة بنكية (Card)</option>
+            <option value="Cash">Cash</option>
+            <option value="QRPay / E-Wallet">QRPay / E-Wallet</option>
+            <option value="Card">Card</option>
           </select>
 
-          <label class="sub">الضريبة / الخدمة (%)</label>
+          <label class="sub">Tax / Service (%)</label>
           <input type="number" id="taxInput" value="0" min="0" max="50" step="1" oninput="renderCart()" />
 
-          <label class="sub">خصم (RM)</label>
+          <label class="sub">Discount (RM)</label>
           <input type="number" id="discountInput" value="0" min="0" step="0.5" oninput="renderCart()" />
 
           <div id="totalsBreakdown" class="sub" style="margin: 10px 0; line-height: 1.7;"></div>
 
-          <button class="btn-green" style="width:100%;" onclick="submitOrder()">إرسال الطلب وتفريغ السلة</button>
+          <button class="btn-green" style="width:100%;" onclick="submitOrder()">Submit Order &amp; Clear Cart</button>
         </div>
       </div>
     </div>
 
-    <!-- قسم الكاشير والدفع والطباعة -->
+    <!-- Cashier, Payments & Receipt Printing Section -->
     <div id="cashierTab" class="section">
       <div class="grid-2">
         <div class="card">
-          <h3>طلبات الكاشير ومتابعة الدفع</h3>
+          <h3>Cashier Orders &amp; Payment Status</h3>
           <div id="ordersList"></div>
         </div>
 
         <div class="card">
-          <h3>الإيصال والطباعة</h3>
-          <button class="btn-blue" onclick="window.print()">طباعة الإيصال</button>
+          <h3>Receipt Preview &amp; Print</h3>
+          <button class="btn-blue" onclick="window.print()">Print Receipt</button>
           <div id="receiptArea" class="receipt">
             <div style="text-align:center; font-weight:800; margin-bottom:8px;">MEXITALIA RECEIPT</div>
-            <div id="receiptContent">اختر طلباً من قائمة الكاشير لعرض الإيصال.</div>
+            <div id="receiptContent">Select an order from the cashier list to preview and print the receipt.</div>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- قسم الإدارة والتقارير -->
+    <!-- Admin & Reports Section -->
     <div id="adminTab" class="section">
       <div class="card">
-        <h3>التقارير والمبيعات</h3>
+        <h3>Sales &amp; Financial Reports</h3>
         <div class="stats">
           <div class="stat-box">
-            <div class="sub">إجمالي المبيعات</div>
+            <div class="sub">Total Sales</div>
             <div id="statSales" class="stat-val">RM 0.00</div>
           </div>
           <div class="stat-box">
-            <div class="sub">عدد الطلبات</div>
+            <div class="sub">Total Orders</div>
             <div id="statOrders" class="stat-val">0</div>
           </div>
           <div class="stat-box">
-            <div class="sub">الطلبات المدفوعة</div>
+            <div class="sub">Paid Orders</div>
             <div id="statPaid" class="stat-val">0</div>
           </div>
           <div class="stat-box">
-            <div class="sub">مبيعات الكاش / الإلكترونية</div>
-            <div id="statMethods" class="stat-val" style="font-size:0.95rem;">كاش: RM 0.00 | إلكتروني: RM 0.00</div>
+            <div class="sub">Cash vs. Digital</div>
+            <div id="statMethods" class="stat-val" style="font-size:0.95rem;">Cash: RM 0.00 | Digital: RM 0.00</div>
           </div>
         </div>
       </div>
 
       <div class="grid-2">
         <div class="card">
-          <h3>إضافة صنف جديد للمنيو</h3>
-          <input type="text" id="newItemName" placeholder="اسم الصنف" />
+          <h3>Add New Menu Item</h3>
+          <input type="text" id="newItemName" placeholder="Item Name (e.g., Spicy Chicken Burger)" />
           <select id="newItemCat">
-            <option value="وجبات رئيسية">وجبات رئيسية</option>
-            <option value="مقبلات">مقبلات</option>
-            <option value="مشروبات">مشروبات</option>
-            <option value="حلويات">حلويات</option>
+            <option value="Main Course">Main Course</option>
+            <option value="Starters">Starters</option>
+            <option value="Drinks">Drinks</option>
+            <option value="Desserts">Desserts</option>
           </select>
-          <input type="number" id="newItemPrice" placeholder="السعر (RM)" step="0.5" />
-          <button class="btn-green" onclick="addMenuItem()">حفظ الصنف</button>
+          <input type="number" id="newItemPrice" placeholder="Price (RM)" step="0.5" />
+          <button class="btn-green" onclick="addMenuItem()">Save Item</button>
         </div>
 
         <div class="card">
-          <h3>إدارة الأصناف الحالية</h3>
+          <h3>Manage Current Menu Items</h3>
           <div id="adminMenuList"></div>
         </div>
       </div>
@@ -468,18 +467,18 @@
       console.warn("Firebase init warning:", e);
     }
 
-    const tables = ["طاولة 1", "طاولة 2", "طاولة 3", "طاولة 4", "طاولة 5", "طاولة 6", "سفري / توصيل"];
+    const tables = ["Table 1", "Table 2", "Table 3", "Table 4", "Table 5", "Table 6", "Takeaway / Delivery"];
     let selectedTable = tables[0];
 
-    const categories = ["الكل", "وجبات رئيسية", "مقبلات", "مشروبات", "حلويات"];
-    let selectedCategory = "الكل";
+    const categories = ["All", "Main Course", "Starters", "Drinks", "Desserts"];
+    let selectedCategory = "All";
 
     let menuItems = [
-      { id: 1, name: "ناتشوز مكسيكي بالجبن", category: "مقبلات", price: 14.00 },
-      { id: 2, name: "تاكو لحم مكسيكي", category: "وجبات رئيسية", price: 18.00 },
-      { id: 3, name: "بيتزا مارغريتا إيطالية", category: "وجبات رئيسية", price: 22.00 },
-      { id: 4, name: "ليمون نعناع بارد", category: "مشروبات", price: 8.00 },
-      { id: 5, name: "تيراميسو إيطالي", category: "حلويات", price: 12.00 }
+      { id: 1, name: "Mexican Cheese Nachos", category: "Starters", price: 14.00 },
+      { id: 2, name: "Mexican Beef Tacos", category: "Main Course", price: 18.00 },
+      { id: 3, name: "Italian Margherita Pizza", category: "Main Course", price: 22.00 },
+      { id: 4, name: "Mint Lemonade", category: "Drinks", price: 8.00 },
+      { id: 5, name: "Italian Tiramisu", category: "Desserts", price: 12.00 }
     ];
 
     let currentOrder = [];
@@ -497,12 +496,12 @@
       const grid = document.getElementById("tablesGrid");
       grid.innerHTML = "";
       tables.forEach((tbl) => {
-        const hasActiveOrder = orders.some((o) => o.table === tbl && o.status !== "مدفوع");
+        const hasActiveOrder = orders.some((o) => o.table === tbl && o.status !== "Paid");
         const box = document.createElement("div");
         box.className = `table-box ${selectedTable === tbl ? "selected" : ""} ${hasActiveOrder ? "busy" : ""}`;
         box.innerHTML = `
           <div style="font-weight:700;">${tbl}</div>
-          <span class="badge ${hasActiveOrder ? "busy" : "free"}">${hasActiveOrder ? "مشغولة" : "متاحة"}</span>
+          <span class="badge ${hasActiveOrder ? "busy" : "free"}">${hasActiveOrder ? "Occupied" : "Available"}</span>
         `;
         box.onclick = () => {
           selectedTable = tbl;
@@ -535,13 +534,13 @@
       list.innerHTML = "";
 
       const filtered = menuItems.filter((item) => {
-        const matchCat = selectedCategory === "الكل" || item.category === selectedCategory;
+        const matchCat = selectedCategory === "All" || item.category === selectedCategory;
         const matchSearch = !q || item.name.toLowerCase().includes(q) || item.category.toLowerCase().includes(q);
         return matchCat && matchSearch;
       });
 
       if (filtered.length === 0) {
-        list.innerHTML = `<div class="sub">لا توجد أصناف مطابقة.</div>`;
+        list.innerHTML = `<div class="sub">No matching menu items found.</div>`;
         return;
       }
 
@@ -554,7 +553,7 @@
             <div class="sub">${item.category}</div>
             <div class="price">RM ${Number(item.price).toFixed(2)}</div>
           </div>
-          <button class="btn-add" onclick="addToCart(${item.id})">+ أضف</button>
+          <button class="btn-add" onclick="addToCart(${item.id})">+ Add</button>
         `;
         list.appendChild(row);
       });
@@ -594,7 +593,7 @@
     function renderCart() {
       const container = document.getElementById("cartItems");
       if (currentOrder.length === 0) {
-        container.innerHTML = `<div class="sub">السلة فارغة حالياً.</div>`;
+        container.innerHTML = `<div class="sub">Cart is currently empty.</div>`;
       } else {
         container.innerHTML = "";
         currentOrder.forEach((item) => {
@@ -617,15 +616,15 @@
 
       const { subtotal, taxAmount, discount, total } = getTotals();
       document.getElementById("totalsBreakdown").innerHTML = `
-        المجموع الفرعي: <strong>RM ${subtotal.toFixed(2)}</strong><br/>
-        الضريبة/الخدمة: <strong>RM ${taxAmount.toFixed(2)}</strong> | الخصم: <strong>RM ${discount.toFixed(2)}</strong><br/>
-        <span style="color:var(--gold); font-size:1.05rem;">الإجمالي النهائي: <strong>RM ${total.toFixed(2)}</strong></span>
+        Subtotal: <strong>RM ${subtotal.toFixed(2)}</strong><br/>
+        Tax / Service: <strong>RM ${taxAmount.toFixed(2)}</strong> | Discount: <strong>RM ${discount.toFixed(2)}</strong><br/>
+        <span style="color:var(--gold); font-size:1.05rem;">Grand Total: <strong>RM ${total.toFixed(2)}</strong></span>
       `;
     }
 
     function submitOrder() {
       if (currentOrder.length === 0) {
-        alert("أضف صنفاً واحداً على الأقل قبل إرسال الطلب.");
+        alert("Please add at least one item before submitting the order.");
         return;
       }
 
@@ -643,8 +642,8 @@
         discount,
         total,
         paymentMethod,
-        status: "جديدة",
-        createdAt: new Date().toLocaleString("ar-SA")
+        status: "New",
+        createdAt: new Date().toLocaleString("en-US")
       };
 
       const onSuccess = () => {
@@ -657,7 +656,7 @@
         renderOrders();
         renderReports();
         showReceipt(orderData);
-        alert("تم إرسال الطلب وتفريغ السلة بنجاح!");
+        alert("Order submitted and cart cleared successfully!");
       };
 
       if (database) {
@@ -670,7 +669,7 @@
     function markPaid(orderId) {
       const target = orders.find((o) => o.id === orderId);
       if (!target) return;
-      target.status = "مدفوع";
+      target.status = "Paid";
       renderTables();
       renderOrders();
       renderReports();
@@ -683,26 +682,26 @@
         .join("");
 
       document.getElementById("receiptContent").innerHTML = `
-        <div><strong>رقم الطلب:</strong> ${order.id}</div>
-        <div><strong>التاريخ:</strong> ${order.createdAt}</div>
-        <div><strong>المكان:</strong> ${order.table}</div>
-        <div><strong>الدفع:</strong> ${order.paymentMethod}</div>
-        <div><strong>الحالة:</strong> ${order.status}</div>
-        ${order.notes ? `<div><strong>ملاحظات:</strong> ${order.notes}</div>` : ""}
+        <div><strong>Order ID:</strong> ${order.id}</div>
+        <div><strong>Date:</strong> ${order.createdAt}</div>
+        <div><strong>Location:</strong> ${order.table}</div>
+        <div><strong>Payment:</strong> ${order.paymentMethod}</div>
+        <div><strong>Status:</strong> ${order.status}</div>
+        ${order.notes ? `<div><strong>Notes:</strong> ${order.notes}</div>` : ""}
         <hr style="margin:8px 0;" />
         ${rows}
         <hr style="margin:8px 0;" />
-        <div>المجموع الفرعي: RM ${Number(order.subtotal || 0).toFixed(2)}</div>
-        <div>الضريبة/الخدمة: RM ${Number(order.taxAmount || 0).toFixed(2)}</div>
-        <div>الخصم: RM ${Number(order.discount || 0).toFixed(2)}</div>
-        <div style="margin-top:6px;"><strong>الإجمالي النهائي: RM ${Number(order.total || 0).toFixed(2)}</strong></div>
+        <div>Subtotal: RM ${Number(order.subtotal || 0).toFixed(2)}</div>
+        <div>Tax / Service: RM ${Number(order.taxAmount || 0).toFixed(2)}</div>
+        <div>Discount: RM ${Number(order.discount || 0).toFixed(2)}</div>
+        <div style="margin-top:6px;"><strong>Grand Total: RM ${Number(order.total || 0).toFixed(2)}</strong></div>
       `;
     }
 
     function renderOrders() {
       const list = document.getElementById("ordersList");
       if (orders.length === 0) {
-        list.innerHTML = `<div class="sub">لا توجد طلبات حتى الآن.</div>`;
+        list.innerHTML = `<div class="sub">No orders yet.</div>`;
         return;
       }
 
@@ -714,11 +713,11 @@
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
             <div>
               <strong>${o.table}</strong> — <span class="price">RM ${Number(o.total).toFixed(2)}</span><br/>
-              <span class="sub">${o.paymentMethod} | الحالة: ${o.status}</span>
+              <span class="sub">${o.paymentMethod} | Status: ${o.status}</span>
             </div>
             <div style="display:flex; gap:6px;">
-              <button class="btn-blue" onclick='showReceipt(${JSON.stringify(o).replace(/'/g, "&apos;")})'>إيصال</button>
-              ${o.status !== "مدفوع" ? `<button class="btn-green" onclick="markPaid('${o.id}')">تأكيد الدفع</button>` : ""}
+              <button class="btn-blue" onclick='showReceipt(${JSON.stringify(o).replace(/'/g, "&apos;")})'>Receipt</button>
+              ${o.status !== "Paid" ? `<button class="btn-green" onclick="markPaid('${o.id}')">Mark Paid</button>` : ""}
             </div>
           </div>
         `;
@@ -728,16 +727,16 @@
 
     function renderReports() {
       const totalSales = orders.reduce((sum, o) => sum + Number(o.total || 0), 0);
-      const paidCount = orders.filter((o) => o.status === "مدفوع").length;
+      const paidCount = orders.filter((o) => o.status === "Paid").length;
       const cashSales = orders
-        .filter((o) => o.paymentMethod.includes("كاش"))
+        .filter((o) => o.paymentMethod === "Cash")
         .reduce((sum, o) => sum + Number(o.total || 0), 0);
       const digitalSales = totalSales - cashSales;
 
       document.getElementById("statSales").textContent = `RM ${totalSales.toFixed(2)}`;
       document.getElementById("statOrders").textContent = orders.length;
       document.getElementById("statPaid").textContent = paidCount;
-      document.getElementById("statMethods").textContent = `كاش: RM ${cashSales.toFixed(2)} | إلكتروني: RM ${digitalSales.toFixed(2)}`;
+      document.getElementById("statMethods").textContent = `Cash: RM ${cashSales.toFixed(2)} | Digital: RM ${digitalSales.toFixed(2)}`;
     }
 
     function addMenuItem() {
@@ -745,7 +744,7 @@
       const category = document.getElementById("newItemCat").value;
       const price = parseFloat(document.getElementById("newItemPrice").value);
       if (!name || isNaN(price) || price <= 0) {
-        alert("أدخل اسم الصنف وسعراً صحيحاً.");
+        alert("Please enter a valid item name and price.");
         return;
       }
       menuItems.push({ id: Date.now(), name, category, price });
@@ -753,7 +752,7 @@
       document.getElementById("newItemPrice").value = "";
       renderMenu();
       renderAdminMenu();
-      alert("تمت إضافة الصنف إلى المنيو.");
+      alert("Item added to menu.");
     }
 
     function deleteMenuItem(id) {
@@ -774,7 +773,7 @@
             <strong>${item.name}</strong> <span class="sub">(${item.category})</span><br/>
             <span class="price">RM ${Number(item.price).toFixed(2)}</span>
           </div>
-          <button class="btn-red" onclick="deleteMenuItem(${item.id})">حذف</button>
+          <button class="btn-red" onclick="deleteMenuItem(${item.id})">Delete</button>
         `;
         box.appendChild(row);
       });
