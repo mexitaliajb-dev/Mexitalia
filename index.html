@@ -1,274 +1,1286 @@
-<!DOCTYPEhtml>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MEXITALIA - نظام إدارة المطعم الشامل</title>
-    <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }
-        body { background: #0f172a; color: #f8fafc; min-height: 100vh; padding: 20px; padding-bottom: 90px; }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MEXITALIA POS</title>
+  <style>
+    :root {
+      --bg-main: #0b1120;
+      --bg-card: #162032;
+      --bg-card-hover: #1e293b;
+      --bg-nav: #0f172a;
+      --border-color: #263349;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent-gold: #f59e0b;
+      --accent-green: #10b981;
+      --accent-green-bg: rgba(16, 185, 129, 0.15);
+      --accent-red: #ef4444;
+      --accent-red-bg: rgba(239, 68, 68, 0.15);
+      --accent-blue: #3b82f6;
+    }
 
-        /* Top Bar */
-        .top-bar { display: flex; justify-content: space-between; align-items: center; background: #111827; padding: 16px 20px; border-radius: 12px; margin-bottom: 20px; border: 1px solid #334155; }
-        .logo { font-size: 1.5rem; font-weight: 900; color: #f59e0b; }
-        .user-role { font-size: 0.85rem; color: #94a3b8; background: #1e293b; padding: 6px 12px; border-radius: 999px; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
 
-        /* Auth Modal */
-        .auth-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); display: flex; align-items: center; justify-content: center; z-index: 1000; padding: 20px; }
-        .auth-card { background: #1e293b; padding: 24px; border-radius: 14px; border: 1px solid #334155; width: 100%; max-width: 400px; text-align: center; }
-        .auth-input { width: 100%; padding: 12px; margin: 16px 0; background: #0f172a; border: 1px solid #334155; color: #fff; border-radius: 8px; font-size: 1rem; text-align: center; }
-        .auth-btn { width: 100%; padding: 12px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; color: #0f172a; }
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      padding-bottom: 85px;
+      min-height: 100vh;
+    }
 
-        /* Views */
-        .view-section { display: none; }
-        .view-section.active { display: block; }
+    /* Header */
+    header {
+      background-color: var(--bg-nav);
+      border-bottom: 1px solid var(--border-color);
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
 
-        /* Tables Grid */
-        .stats-strip { display: flex; gap: 10px; margin-bottom: 20px; }
-        .stat-card { flex: 1; background: #111827; padding: 14px; border-radius: 10px; text-align: center; border: 1px solid #334155; }
-        .stat-num { font-size: 1.5rem; font-weight: 900; color: #f59e0b; }
-        .tables-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
-        .table-btn { background: #1e293b; border: 1px solid #334155; padding: 16px 12px; border-radius: 10px; text-align: center; cursor: pointer; color: #fff; }
-        .table-btn.busy { border-color: #f59e0b; background: #2f2718; }
-        .table-name { font-weight: bold; margin-bottom: 4px; }
-        .table-status { font-size: 0.75rem; padding: 2px 6px; border-radius: 4px; }
-        .status-free { background: #10b981; color: #fff; }
-        .status-busy { background: #f59e0b; color: #0f172a; font-weight: bold; }
+    .brand {
+      display: flex;
+      flex-direction: column;
+    }
 
-        /* Modals */
-        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); display: none; align-items: center; justify-content: center; z-index: 500; padding: 20px; }
-        .modal-overlay.active { display: flex; }
-        .modal { background: #111827; border: 1px solid #334155; width: 100%; max-width: 500px; border-radius: 14px; padding: 20px; max-height: 85vh; overflow-y: auto; }
-        
-        /* Menu Management */
-        .menu-cat-list { display: flex; gap: 8px; margin-bottom: 16px; overflow-x: auto; padding-bottom: 6px; }
-        .cat-tab { background: #1e293b; border: none; color: #cbd5e1; padding: 8px 16px; border-radius: 999px; cursor: pointer; white-space: nowrap; }
-        .cat-tab.active { background: #f59e0b; color: #0f172a; font-weight: bold; }
-        .item-row { display: flex; justify-content: space-between; align-items: center; padding: 10px; background: #1e293b; border-bottom: 1px solid #334155; border-radius: 8px; margin-bottom: 8px; }
+    .brand h1 {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--accent-gold);
+      letter-spacing: 0.5px;
+    }
 
-        /* Bottom Nav */
-        .bottom-nav { position: fixed; bottom: 0; left: 0; width: 100%; background: #111827; border-top: 1px solid #334155; display: flex; justify-content: space-around; padding: 12px; z-index: 400; }
-        .nav-btn { background: none; border: none; color: #94a3b8; font-weight: bold; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; }
-        .nav-btn.active { color: #f59e0b; }
+    .brand span {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
 
-        /* Analytics Cards */
-        .analyt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-        .analyt-card { background: #1e293b; padding: 16px; border-radius: 10px; border: 1px solid #334155; }
-        .analyt-val { font-size: 1.5rem; font-weight: 900; color: #10b981; margin-top: 8px; }
+    .role-badge {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      color: var(--accent-green);
+      font-weight: 600;
+    }
 
-        .btn-primary { background: #f59e0b; color: #0f172a; border: none; padding: 10px 16px; border-radius: 8px; font-weight: bold; cursor: pointer; }
-        .btn-danger { background: #ef4444; color: #fff; border: none; padding: 10px 16px; border-radius: 8px; font-weight: bold; cursor: pointer; }
-    </style>
+    /* Container */
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .section-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+      color: var(--text-main);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Stats Grid */
+    .stats-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .stats-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 14px 10px;
+      text-align: center;
+    }
+
+    .stat-card .num {
+      font-size: 1.35rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .stat-card .label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .text-green { color: var(--accent-green); }
+    .text-red { color: var(--accent-red); }
+    .text-gold { color: var(--accent-gold); }
+    .text-blue { color: var(--accent-blue); }
+
+    /* Tables Grid */
+    .tables-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    @media (min-width: 600px) {
+      .tables-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .table-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 16px 12px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+
+    .table-card:active {
+      transform: scale(0.97);
+    }
+
+    .table-card.occupied {
+      border-color: var(--accent-red);
+      background: linear-gradient(180deg, var(--bg-card) 0%, rgba(239, 68, 68, 0.08) 100%);
+    }
+
+    .table-card h3 {
+      font-size: 1.05rem;
+      margin-bottom: 8px;
+    }
+
+    .status-pill {
+      display: inline-block;
+      padding: 4px 14px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .status-pill.free {
+      background: var(--accent-green-bg);
+      color: var(--accent-green);
+    }
+
+    .status-pill.busy {
+      background: var(--accent-red-bg);
+      color: var(--accent-red);
+    }
+
+    .table-total-mini {
+      margin-top: 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--accent-gold);
+    }
+
+    /* Search & Categories */
+    .search-box {
+      width: 100%;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      margin-bottom: 12px;
+      outline: none;
+    }
+
+    .search-box:focus {
+      border-color: var(--accent-gold);
+    }
+
+    .categories-bar {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 14px;
+      scrollbar-width: none;
+    }
+
+    .categories-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .cat-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      padding: 8px 14px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .cat-btn.active {
+      background: var(--accent-gold);
+      color: #000;
+      border-color: var(--accent-gold);
+    }
+
+    /* Menu List */
+    .menu-group-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--accent-gold);
+      margin: 14px 0 8px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .menu-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .menu-item-info h4 {
+      font-size: 0.95rem;
+      margin-bottom: 3px;
+    }
+
+    .menu-item-info span {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .menu-item-price {
+      font-weight: 800;
+      color: var(--accent-green);
+      font-size: 0.95rem;
+      direction: ltr;
+    }
+
+    /* Buttons */
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-green { background: var(--accent-green); color: #052e16; }
+    .btn-gold { background: var(--accent-gold); color: #1c1917; }
+    .btn-red { background: var(--accent-red); color: #fff; }
+    .btn-blue { background: var(--accent-blue); color: #fff; }
+    .btn-dark { background: #334155; color: #f8fafc; }
+    .btn-sm { padding: 6px 10px; font-size: 0.8rem; }
+    .btn-block { width: 100%; }
+
+    /* Auth Lock Box */
+    .lock-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 24px 18px;
+      max-width: 400px;
+      margin: 30px auto;
+      text-align: center;
+    }
+
+    .lock-card h2 {
+      margin-bottom: 8px;
+      font-size: 1.2rem;
+    }
+
+    .lock-card p {
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      margin-bottom: 16px;
+    }
+
+    .pin-input {
+      width: 100%;
+      padding: 12px;
+      text-align: center;
+      font-size: 1.3rem;
+      letter-spacing: 6px;
+      background: var(--bg-main);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      color: var(--text-main);
+      margin-bottom: 14px;
+    }
+
+    /* Forms & Admin */
+    .card-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .form-row {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .form-input, .form-select {
+      width: 100%;
+      background: var(--bg-main);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+    }
+
+    /* Order List inside Modal/Cashier */
+    .order-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border-color);
+      font-size: 0.9rem;
+    }
+
+    .order-row:last-child {
+      border-bottom: none;
+    }
+
+    .qty-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .qty-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      border: none;
+      background: #334155;
+      color: #fff;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      width: 100%;
+      max-width: 460px;
+      max-height: 85vh;
+      overflow-y: auto;
+      padding: 18px;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    /* Bottom Navigation (5 Separate Tabs) */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--bg-nav);
+      border-top: 1px solid var(--border-color);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      height: 70px;
+      z-index: 60;
+    }
+
+    .nav-item {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: color 0.15s;
+    }
+
+    .nav-item svg {
+      width: 22px;
+      height: 22px;
+    }
+
+    .nav-item.active {
+      color: var(--accent-gold);
+    }
+
+    .tab-pane {
+      display: none;
+    }
+
+    .tab-pane.active {
+      display: block;
+    }
+
+    .invoice-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .invoice-top {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .invoice-meta {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+    }
+  </style>
 </head>
 <body>
 
-    <!-- Top Bar -->
-    <div class="top-bar">
-        <div class="logo">MEXITALIA POS</div>
-        <div class="user-role" id="userRoleBadge">غير مسجل دخول</div>
+  <!-- Header -->
+  <header>
+    <div class="brand">
+      <h1>MEXITALIA POS</h1>
+      <span>نظام إدارة المطعم ونقاط البيع</span>
     </div>
+    <div class="role-badge" id="currentRoleBadge">عرض عام</div>
+  </header>
 
-    <!-- Auth Modal (Cashier / Admin) -->
-    <div class="auth-overlay" id="authModal">
-        <div class="auth-card">
-            <h3>تسجيل الدخول إلى النظام</h3>
-            <input type="password" id="pinInput" class="auth-input" placeholder="أدخل الرمز السري" onkeypress="if(event.key==='Enter') checkAuth()">
-            <button class="auth-btn" style="background:#f59e0b;" onclick="checkAuth()">دخول الكاشير (1234)</button>
-            <button class="auth-btn" style="background:#3b82f6; color:#fff; margin-top:10px;" onclick="checkAuth(true)">دخول الإدارة (5678)</button>
+  <div class="container">
+
+    <!-- 1. تبويب الطاولات (عرض حالة الطاولات وطلبات الزبون فقط بدون أزرار تحكم) -->
+    <section id="tab-tables" class="tab-pane active">
+      <div class="stats-grid-3">
+        <div class="stat-card">
+          <div class="num text-green" id="stat-free">20</div>
+          <div class="label">متاحة</div>
         </div>
-    </div>
-
-    <!-- الطاولات View -->
-    <div class="view-section active" id="view-tables">
-        <div class="stats-strip">
-            <div class="stat-card"><div class="stat-num" id="statTotal">20</div><div>الإجمالي</div></div>
-            <div class="stat-card"><div class="stat-num" id="statBusy" style="color:#f59e0b;">0</div><div>مشغولة</div></div>
-            <div class="stat-card"><div class="stat-num" id="statFree" style="color:#10b981;">20</div><div>متاحة</div></div>
+        <div class="stat-card">
+          <div class="num text-red" id="stat-busy">0</div>
+          <div class="label">مشغولة</div>
         </div>
-        <div class="tables-grid" id="tablesGrid"></div>
-    </div>
-
-    <!-- المنيو View -->
-    <div class="view-section" id="view-menu">
-        <div class="menu-cat-list" id="menuCatList"></div>
-        <div id="adminMenuItems"></div>
-    </div>
-
-    <!-- التحليلات والتقارير View (Admin Only) -->
-    <div class="view-section" id="view-analytics">
-        <h3 style="margin-bottom:16px;">لوحة التحليلات والمبيعات اليومية</h3>
-        <div class="analyt-grid">
-            <div class="analyt-card">
-                <div>إجمالي المبيعات</div>
-                <div class="analyt-val" id="repTotalSales">RM 0.00</div>
-            </div>
-            <div class="analyt-card">
-                <div>عدد الطلبات المكتملة</div>
-                <div class="analyt-val" id="repOrdersCount">0</div>
-            </div>
-            <div class="analyt-card">
-                <div>تحصيل الكاش</div>
-                <div class="analyt-val" id="repCash">RM 0.00</div>
-            </div>
-            <div class="analyt-card">
-                <div>تحصيل كيو آر / بطاقات</div>
-                <div class="analyt-val" id="repCard">RM 0.00</div>
-            </div>
+        <div class="stat-card">
+          <div class="num text-main" id="stat-total-tables">20</div>
+          <div class="label">الإجمالي</div>
         </div>
-    </div>
+      </div>
 
-    <!-- Bottom Navigation -->
-    <div class="bottom-nav">
-        <button class="nav-btn active" onclick="switchView('tables')">
-            <span>🍽️</span> الطاولات
-        </button>
-        <button class="nav-btn" onclick="switchView('menu')">
-            <span>📖</span> المنيو
-        </button>
-        <button class="nav-btn" onclick="switchView('analytics')">
-            <span>📊</span> التقارير
-        </button>
-    </div>
+      <div class="section-title">
+        <span>حالة الطاولات (اضغط لعرض الطلب)</span>
+      </div>
+      <div class="tables-grid" id="publicTablesGrid"></div>
+    </section>
 
-    <!-- Table Details Modal -->
-    <div class="modal-overlay" id="tableModal">
-        <div class="modal">
-            <h3 id="modalTableTitle">طاولة 1</h3>
-            <div id="modalOrderList" style="margin: 16px 0; max-height: 200px; overflow-y: auto;">لا توجد طلبات</div>
-            <div style="font-weight: bold; margin-bottom: 16px;">المجموع: <span id="modalTotal" style="color:#f59e0b;">RM 0.00</span></div>
-            
-            <div style="display:flex; gap:10px; margin-top:16px;">
-                <button class="btn-primary" onclick="addSampleItem()">+ إضافة صنف تجريبي</button>
-                <button class="btn-danger" id="closeTableBtn" onclick="closeTable()">تأكيد الدفع وتصفير</button>
-                <button class="btn-primary" style="background:#475569; color:#fff;" onclick="hideModal()">إغلاق</button>
-            </div>
+    <!-- 2. تبويب المنيو (مقسم إلى أقسام مع بحث سريع) -->
+    <section id="tab-menu" class="tab-pane">
+      <input type="text" id="menuSearchInput" class="search-box" placeholder="ابحث عن صنف بالاسم..." oninput="renderPublicMenu()" />
+      <div class="categories-bar" id="publicCategoryBar"></div>
+      <div id="publicMenuContainer"></div>
+    </section>
+
+    <!-- 3. تبويب التقارير والمبيعات -->
+    <section id="tab-reports" class="tab-pane">
+      <div class="section-title">
+        <span>لوحة التحليلات والمبيعات</span>
+      </div>
+
+      <div class="stats-grid-2">
+        <div class="stat-card">
+          <div class="num text-green" id="rep-total-sales">RM 0.00</div>
+          <div class="label">إجمالي المبيعات</div>
         </div>
+        <div class="stat-card">
+          <div class="num text-gold" id="rep-orders-count">0</div>
+          <div class="label">عدد الطلبات المكتملة</div>
+        </div>
+        <div class="stat-card">
+          <div class="num text-blue" id="rep-cash-sales">RM 0.00</div>
+          <div class="label">تحصيل الكاش</div>
+        </div>
+        <div class="stat-card">
+          <div class="num text-green" id="rep-qr-sales">RM 0.00</div>
+          <div class="label">تحصيل كيو آر / بطاقات</div>
+        </div>
+      </div>
+
+      <div class="card-box">
+        <div class="section-title" style="margin-bottom:8px;">
+          <span>فلترة سجل الفواتير</span>
+        </div>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
+          <select id="filterPayMethod" class="form-select" onchange="renderReports()">
+            <option value="all">كل طرق الدفع</option>
+            <option value="cash">كاش (Cash)</option>
+            <option value="qr">كيو آر / بطاقات</option>
+          </select>
+          <input type="date" id="filterDate" class="form-input" onchange="renderReports()" />
+        </div>
+      </div>
+
+      <div id="invoicesList"></div>
+    </section>
+
+    <!-- 4. تبويب الكاشير (محمي بكلمة مرور مستقلة) -->
+    <section id="tab-cashier" class="tab-pane">
+      <!-- شاشة قفل الكاشير -->
+      <div id="cashierLockScreen" class="lock-card">
+        <h2>🔒 دخول الكاشير</h2>
+        <p>أدخل رمز المرور الخاص بالكاشير لإدارة الطلبات وتحصيل الفواتير</p>
+        <input type="password" id="cashierPinInput" class="pin-input" maxlength="6" placeholder="••••" inputmode="numeric" />
+        <button class="btn btn-green btn-block" onclick="unlockCashier()">دخول الكاشير</button>
+        <p style="margin-top:12px; font-size:0.75rem;">الرمز الافتراضي: 1111</p>
+      </div>
+
+      <!-- واجهة عمل الكاشير -->
+      <div id="cashierWorkspace" style="display:none;">
+        <div class="section-title">
+          <span>نقطة بيع الكاشير</span>
+          <button class="btn btn-dark btn-sm" onclick="lockCashier()">قفل الكاشير</button>
+        </div>
+
+        <div class="card-box">
+          <label style="display:block; margin-bottom:6px; font-size:0.85rem; color:var(--text-muted);">اختر الطاولة لإدارة طلباتها:</label>
+          <select id="cashierTableSelect" class="form-select" onchange="renderCashierTableDetails()"></select>
+        </div>
+
+        <div id="cashierActiveTableBox" class="card-box"></div>
+      </div>
+    </section>
+
+    <!-- 5. تبويب الإدارة (محمي بكلمة مرور مستقلة) -->
+    <section id="tab-admin" class="tab-pane">
+      <!-- شاشة قفل الإدارة -->
+      <div id="adminLockScreen" class="lock-card">
+        <h2>🛡️ دخول الإدارة (Admin)</h2>
+        <p>أدخل رمز مرور الإدارة للتحكم بالأقسام، الأصناف، والأسعار</p>
+        <input type="password" id="adminPinInput" class="pin-input" maxlength="6" placeholder="••••" inputmode="numeric" />
+        <button class="btn btn-gold btn-block" onclick="unlockAdmin()">دخول الإدارة</button>
+        <p style="margin-top:12px; font-size:0.75rem;">الرمز الافتراضي: 0000</p>
+      </div>
+
+      <!-- واجهة الإدارة -->
+      <div id="adminWorkspace" style="display:none;">
+        <div class="section-title">
+          <span>لوحة تحكم الإدارة</span>
+          <button class="btn btn-dark btn-sm" onclick="lockAdmin()">قفل الإدارة</button>
+        </div>
+
+        <!-- إضافة قسم جديد -->
+        <div class="card-box">
+          <h4 style="margin-bottom:10px; color:var(--accent-gold);">+ إضافة قسم جديد للمنيو</h4>
+          <div style="display:flex; gap:8px;">
+            <input type="text" id="newCategoryName" class="form-input" placeholder="اسم القسم (مثلاً: مشويات، بيتزا، عصائر)" />
+            <button class="btn btn-gold" onclick="addCategory()">إضافة</button>
+          </div>
+        </div>
+
+        <!-- إضافة صنف جديد -->
+        <div class="card-box">
+          <h4 style="margin-bottom:10px; color:var(--accent-green);">+ إضافة صنف جديد</h4>
+          <div class="form-row">
+            <select id="newItemCategory" class="form-select"></select>
+            <input type="text" id="newItemName" class="form-input" placeholder="اسم الصنف (مثلاً: تاكو لحم مكسيكي)" />
+            <input type="number" id="newItemPrice" class="form-input" step="0.5" placeholder="السعر بالرينجت (RM)" />
+            <button class="btn btn-green btn-block" onclick="addMenuItem()">حفظ الصنف في المنيو</button>
+          </div>
+        </div>
+
+        <!-- إدارة الأصناف الحالية -->
+        <div class="card-box">
+          <h4 style="margin-bottom:10px;">إدارة الأصناف الحالية (<span id="adminTotalItemsCount">0</span> صنف)</h4>
+          <input type="text" id="adminSearchItem" class="search-box" placeholder="بحث لتعديل أو حذف صنف..." oninput="renderAdminItems()" />
+          <div id="adminItemsList"></div>
+        </div>
+
+        <!-- تغيير كلمات المرور وإعادة الضبط -->
+        <div class="card-box">
+          <h4 style="margin-bottom:10px; color:var(--accent-blue);">إعدادات الأمان والنظام</h4>
+          <div class="form-row">
+            <input type="text" id="setCashierPin" class="form-input" placeholder="رمز مرور الكاشير الجديد" />
+            <input type="text" id="setAdminPin" class="form-input" placeholder="رمز مرور الإدارة الجديد" />
+            <button class="btn btn-blue btn-block" onclick="updatePins()">تحديث رموز المرور</button>
+          </div>
+          <hr style="border-color:var(--border-color); margin:12px 0;" />
+          <button class="btn btn-red btn-block btn-sm" onclick="clearAllSales()">تصفير سجل المبيعات والتقارير</button>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- نافذة عرض تفاصيل الطاولة للزبون / العرض العام (بدون أزرار تعديل أو دفع) -->
+  <div class="modal-overlay" id="publicTableModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="modalTableTitle">طاولة 1</h3>
+        <button class="btn btn-dark btn-sm" onclick="closePublicModal()">إغلاق</button>
+      </div>
+      <div id="modalTableOrders"></div>
+      <div style="margin-top:14px; padding-top:10px; border-top:1px solid var(--border-color); display:flex; justify-content:space-between; font-weight:800; font-size:1.05rem;">
+        <span>المجموع الكلي:</span>
+        <span class="text-gold" id="modalTableTotal">RM 0.00</span>
+      </div>
     </div>
+  </div>
 
-    <script>
-        let currentRole = null;
-        let tables = Array.from({length: 20}, (_, i) => ({ id: i + 1, busy: false, items: [], total: 0 }));
-        let dailyReport = { totalSales: 0, ordersCount: 0, cash: 0, card: 0 };
-        
-        const MENU_ITEMS = [
-            { id: 1, name: 'تاكو لحم مكسيكي', cat: 'رئيسيات', price: 18.00 },
-            { id: 2, name: 'كاساديا دجاج', cat: 'رئيسيات', price: 21.00 },
-            { id: 3, name: 'كوكاكولا', cat: 'مشروبات', price: 6.00 },
-            { id: 4, name: 'قهوة عربية', cat: 'مشروبات', price: 7.00 }
-        ];
+  <!-- نافذة إضافة صنف للطاولة داخل الكاشير -->
+  <div class="modal-overlay" id="cashierAddModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>إضافة صنف للطاولة</h3>
+        <button class="btn btn-dark btn-sm" onclick="closeCashierAddModal()">إغلاق</button>
+      </div>
+      <input type="text" id="cashierItemSearch" class="search-box" placeholder="ابحث عن صنف لإضافته..." oninput="renderCashierMenuPicker()" />
+      <div class="categories-bar" id="cashierCategoryBar"></div>
+      <div id="cashierMenuPickerList"></div>
+    </div>
+  </div>
 
-        function checkAuth(isAdmin = false) {
-            const pin = document.getElementById('pinInput').value;
-            if (isAdmin && pin === '5678') {
-                currentRole = 'admin';
-                document.getElementById('userRoleBadge').textContent = 'النظام: إدارة (Admin)';
-            } else if (!isAdmin && pin === '1234') {
-                currentRole = 'cashier';
-                document.getElementById('userRoleBadge').textContent = 'النظام: كاشير (Cashier)';
-            } else {
-                alert('رمز سري خاطئ! استخدم 1234 للكاشير أو 5678 للإدارة');
-                return;
-            }
-            document.getElementById('authModal').style.display = 'none';
-            renderTables();
+  <!-- الشريط السفلي المستقل (5 تبويبات) -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" onclick="switchTab('tables', this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/></svg>
+      <span>الطاولات</span>
+    </button>
+
+    <button class="nav-item" onclick="switchTab('menu', this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      <span>المنيو</span>
+    </button>
+
+    <button class="nav-item" onclick="switchTab('reports', this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+      <span>التقارير</span>
+    </button>
+
+    <button class="nav-item" onclick="switchTab('cashier', this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 12h4M14 12h4M6 16h12"/></svg>
+      <span>الكاشير</span>
+    </button>
+
+    <button class="nav-item" onclick="switchTab('admin', this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span>الإدارة</span>
+    </button>
+  </nav>
+
+  <script>
+    // البيانات الافتراضية للنظام
+    const DEFAULT_DATA = {
+      pins: {
+        cashier: '1111',
+        admin: '0000'
+      },
+      categories: [
+        'المقبلات',
+        'الأطباق الرئيسية',
+        'البيتزا والباستا',
+        'المشروبات الباردة',
+        'المشروبات الساخنة',
+        'الحلويات'
+      ],
+      menu: [
+        { id: 1, category: 'المقبلات', name: 'ناتشوز مكسيكي بالجبن', price: 14.00 },
+        { id: 2, category: 'المقبلات', name: 'أصابع موزاريلا مقرمشة', price: 12.00 },
+        { id: 3, category: 'المقبلات', name: 'بطاطس ودجز متبلة', price: 10.00 },
+        { id: 4, category: 'الأطباق الرئيسية', name: 'تاكو لحم مكسيكي', price: 18.00 },
+        { id: 5, category: 'الأطباق الرئيسية', name: 'كاساديا دجاج', price: 21.00 },
+        { id: 6, category: 'الأطباق الرئيسية', name: 'فاهيتا لحم سيزلنج', price: 28.00 },
+        { id: 7, category: 'البيتزا والباستا', name: 'بيتزا مارغريتا إيطالية', price: 22.00 },
+        { id: 8, category: 'البيتزا والباستا', name: 'فيتوتشيني ألفريدو دجاج', price: 24.00 },
+        { id: 9, category: 'المشروبات الباردة', name: 'كوكاكولا', price: 6.00 },
+        { id: 10, category: 'المشروبات الباردة', name: 'موهيتو ليمون ونعناع', price: 11.00 },
+        { id: 11, category: 'المشروبات الساخنة', name: 'قهوة عربية', price: 7.00 },
+        { id: 12, category: 'المشروبات الساخنة', name: 'إسبريسو دبل', price: 8.00 },
+        { id: 13, category: 'الحلويات', name: 'تشوروز مكسيكي بالشوكولاتة', price: 15.00 },
+        { id: 14, category: 'الحلويات', name: 'تيراميسو إيطالي', price: 16.00 }
+      ],
+      tables: Array.from({ length: 20 }, (_, i) => ({
+        id: i + 1,
+        orders: []
+      })),
+      invoices: []
+    };
+
+    // تحميل البيانات من LocalStorage
+    let appData = JSON.parse(localStorage.getItem('mexitalia_pos_v2')) || DEFAULT_DATA;
+
+    function saveData() {
+      localStorage.setItem('mexitalia_pos_v2', JSON.stringify(appData));
+    }
+
+    // حالة الجلسة الحالية
+    let isCashierUnlocked = false;
+    let isAdminUnlocked = false;
+    let selectedPublicCategory = 'الكل';
+    let selectedCashierCategory = 'الكل';
+
+    // التنقل بين التبويبات الخمسة
+    function switchTab(tabName, btnEl) {
+      document.querySelectorAll('.tab-pane').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+
+      document.getElementById('tab-' + tabName).classList.add('active');
+      if (btnEl) btnEl.classList.add('active');
+
+      // تحديث الشارة العلوية حسب القسم
+      const badge = document.getElementById('currentRoleBadge');
+      if (tabName === 'cashier' && isCashierUnlocked) {
+        badge.textContent = 'وضع الكاشير';
+        badge.style.color = '#10b981';
+      } else if (tabName === 'admin' && isAdminUnlocked) {
+        badge.textContent = 'وضع الإدارة (Admin)';
+        badge.style.color = '#f59e0b';
+      } else {
+        badge.textContent = 'عرض عام';
+        badge.style.color = '#94a3b8';
+      }
+
+      if (tabName === 'tables') renderPublicTables();
+      if (tabName === 'menu') renderPublicMenu();
+      if (tabName === 'reports') renderReports();
+      if (tabName === 'cashier' && isCashierUnlocked) initCashierView();
+      if (tabName === 'admin' && isAdminUnlocked) initAdminView();
+    }
+
+    // ================= 1. شاشة الطاولات العامة (للقراءة فقط) =================
+    function renderPublicTables() {
+      const grid = document.getElementById('publicTablesGrid');
+      grid.innerHTML = '';
+
+      let freeCount = 0;
+      let busyCount = 0;
+
+      appData.tables.forEach(table => {
+        const isBusy = table.orders.length > 0;
+        if (isBusy) busyCount++; else freeCount++;
+
+        const total = table.orders.reduce((sum, item) => sum + (item.price * item.qty), 0);
+
+        const card = document.createElement('div');
+        card.className = 'table-card' + (isBusy ? ' occupied' : '');
+        card.onclick = () => openPublicTableModal(table.id);
+
+        card.innerHTML = `
+          <h3>طاولة ${table.id}</h3>
+          <span class="status-pill ${isBusy ? 'busy' : 'free'}">${isBusy ? 'مشغولة' : 'متاحة'}</span>
+          ${isBusy ? `<div class="table-total-mini">RM ${total.toFixed(2)}</div>` : ''}
+        `;
+        grid.appendChild(card);
+      });
+
+      document.getElementById('stat-free').textContent = freeCount;
+      document.getElementById('stat-busy').textContent = busyCount;
+      document.getElementById('stat-total-tables').textContent = appData.tables.length;
+    }
+
+    function openPublicTableModal(tableId) {
+      const table = appData.tables.find(t => t.id === tableId);
+      document.getElementById('modalTableTitle').textContent = `تفاصيل طلبات طاولة ${table.id}`;
+
+      const listEl = document.getElementById('modalTableOrders');
+      if (table.orders.length === 0) {
+        listEl.innerHTML = '<p style="text-align:center; color:var(--text-muted); padding:16px 0;">لا توجد طلبات مسجلة على هذه الطاولة حالياً.</p>';
+      } else {
+        listEl.innerHTML = table.orders.map(item => `
+          <div class="order-row">
+            <div>
+              <strong>${item.name}</strong>
+              <div style="font-size:0.8rem; color:var(--text-muted);">الكمية: ${item.qty} × RM ${item.price.toFixed(2)}</div>
+            </div>
+            <div style="font-weight:700; color:var(--accent-green);">RM ${(item.price * item.qty).toFixed(2)}</div>
+          </div>
+        `).join('');
+      }
+
+      const total = table.orders.reduce((sum, item) => sum + (item.price * item.qty), 0);
+      document.getElementById('modalTableTotal').textContent = `RM ${total.toFixed(2)}`;
+      document.getElementById('publicTableModal').classList.add('open');
+    }
+
+    function closePublicModal() {
+      document.getElementById('publicTableModal').classList.remove('open');
+    }
+
+    // ================= 2. شاشة المنيو المقسمة =================
+    function renderPublicMenu() {
+      const catBar = document.getElementById('publicCategoryBar');
+      const allCats = ['الكل', ...appData.categories];
+
+      catBar.innerHTML = allCats.map(cat => `
+        <button class="cat-btn ${selectedPublicCategory === cat ? 'active' : ''}" onclick="selectPublicCategory('${cat}')">${cat}</button>
+      `).join('');
+
+      const query = document.getElementById('menuSearchInput').value.trim().toLowerCase();
+      const container = document.getElementById('publicMenuContainer');
+      container.innerHTML = '';
+
+      const categoriesToShow = selectedPublicCategory === 'الكل' ? appData.categories : [selectedPublicCategory];
+
+      categoriesToShow.forEach(cat => {
+        const items = appData.menu.filter(m =>
+          m.category === cat &&
+          (query === '' || m.name.toLowerCase().includes(query))
+        );
+
+        if (items.length > 0) {
+          const groupTitle = document.createElement('div');
+          groupTitle.className = 'menu-group-title';
+          groupTitle.textContent = `${cat} (${items.length})`;
+          container.appendChild(groupTitle);
+
+          items.forEach(item => {
+            const row = document.createElement('div');
+            row.className = 'menu-item';
+            row.innerHTML = `
+              <div class="menu-item-info">
+                <h4>${item.name}</h4>
+                <span>${item.category}</span>
+              </div>
+              <div class="menu-item-price">RM ${item.price.toFixed(2)}</div>
+            `;
+            container.appendChild(row);
+          });
         }
+      });
 
-        function switchView(viewName) {
-            if (!currentRole) { document.getElementById('authModal').style.display = 'flex'; return; }
-            if (viewName === 'analytics' && currentRole !== 'admin') { alert('هذه الشاشة مخصصة للإدارة فقط!'); return; }
+      if (container.innerHTML === '') {
+        container.innerHTML = '<p style="text-align:center; color:var(--text-muted); padding:20px;">لا توجد أصناف مطابقة للبحث.</p>';
+      }
+    }
 
-            document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
-            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    function selectPublicCategory(cat) {
+      selectedPublicCategory = cat;
+      renderPublicMenu();
+    }
 
-            document.getElementById(`view-${viewName}`).classList.add('active');
-            event.currentTarget.classList.add('active');
+    // ================= 3. شاشة التقارير والمبيعات =================
+    function renderReports() {
+      const methodFilter = document.getElementById('filterPayMethod').value;
+      const dateFilter = document.getElementById('filterDate').value;
 
-            if (viewName === 'menu') renderAdminMenu();
-            if (viewName === 'analytics') renderAnalytics();
-        }
+      const filtered = appData.invoices.filter(inv => {
+        const matchMethod = methodFilter === 'all' || inv.method === methodFilter;
+        const matchDate = !dateFilter || inv.dateISO === dateFilter;
+        return matchMethod && matchDate;
+      });
 
-        function renderTables() {
-            const grid = document.getElementById('tablesGrid');
-            const busyCount = tables.filter(t => t.busy).length;
-            document.getElementById('statBusy').textContent = busyCount;
-            document.getElementById('statFree').textContent = tables.length - busyCount;
+      let totalSales = 0;
+      let cashSales = 0;
+      let qrSales = 0;
 
-            grid.innerHTML = tables.map(t => `
-                <div class="table-btn ${t.busy ? 'busy' : ''}" onclick="openTable(${t.id})">
-                    <div class="table-name">طاولة ${t.id}</div>
-                    <span class="table-status ${t.busy ? 'status-busy' : 'status-free'}">
-                        ${t.busy ? 'مشغولة' : 'متاحة'}
-                    </span>
-                </div>
-            `).join('');
-        }
+      filtered.forEach(inv => {
+        totalSales += inv.total;
+        if (inv.method === 'cash') cashSales += inv.total;
+        if (inv.method === 'qr') qrSales += inv.total;
+      });
 
-        let activeTableId = null;
-        function openTable(id) {
-            activeTableId = id;
-            if(currentRole !== 'admin' && currentRole !== 'cashier') return;
-            document.getElementById('modalTableTitle').textContent = `إدارة طاولة ${id}`;
-            renderTableOrder();
-            document.getElementById('tableModal').classList.add('active');
-        }
+      document.getElementById('rep-total-sales').textContent = `RM ${totalSales.toFixed(2)}`;
+      document.getElementById('rep-orders-count').textContent = filtered.length;
+      document.getElementById('rep-cash-sales').textContent = `RM ${cashSales.toFixed(2)}`;
+      document.getElementById('rep-qr-sales').textContent = `RM ${qrSales.toFixed(2)}`;
 
-        function hideModal() {
-            document.getElementById('tableModal').classList.remove('active');
-        }
+      const listEl = document.getElementById('invoicesList');
+      if (filtered.length === 0) {
+        listEl.innerHTML = '<p style="text-align:center; color:var(--text-muted); padding:20px;">لا توجد فواتير مسجلة ضمن هذا الفلتر.</p>';
+        return;
+      }
 
-        function renderTableOrder() {
-            const t = tables.find(x => x.id === activeTableId);
-            const list = document.getElementById('modalOrderList');
-            if (t.items.length === 0) {
-                list.innerHTML = 'لا توجد طلبات';
-            } else {
-                list.innerHTML = t.items.map(i => `<div>${i.name} - RM ${i.price.toFixed(2)}</div>`).join('');
-            }
-            document.getElementById('modalTotal').textContent = `RM ${t.total.toFixed(2)}`;
-        }
+      listEl.innerHTML = filtered.slice().reverse().map(inv => `
+        <div class="invoice-card">
+          <div class="invoice-top">
+            <span>فاتورة #${inv.id} - طاولة ${inv.tableId}</span>
+            <span class="text-green">RM ${inv.total.toFixed(2)}</span>
+          </div>
+          <div class="invoice-meta">
+            <span>طريقة الدفع: ${inv.method === 'cash' ? 'كاش 💵' : 'كيو آر / بطاقة 💳'}</span>
+            <span>${inv.timeStr}</span>
+          </div>
+        </div>
+      `).join('');
+    }
 
-        function addSampleItem() {
-            const t = tables.find(x => x.id === activeTableId);
-            const item = MENU_ITEMS[Math.floor(Math.random() * MENU_ITEMS.length)];
-            t.items.push(item);
-            t.total += item.price;
-            t.busy = true;
-            renderTableOrder();
-            renderTables();
-        }
+    // ================= 4. شاشة الكاشير (محمية بكلمة مرور) =================
+    function unlockCashier() {
+      const pin = document.getElementById('cashierPinInput').value;
+      if (pin === appData.pins.cashier) {
+        isCashierUnlocked = true;
+        document.getElementById('cashierPinInput').value = '';
+        document.getElementById('cashierLockScreen').style.display = 'none';
+        document.getElementById('cashierWorkspace').style.display = 'block';
+        document.getElementById('currentRoleBadge').textContent = 'وضع الكاشير';
+        document.getElementById('currentRoleBadge').style.color = '#10b981';
+        initCashierView();
+      } else {
+        alert('رمز مرور الكاشير غير صحيح!');
+      }
+    }
 
-        function closeTable() {
-            const t = tables.find(x => x.id === activeTableId);
-            if (t.items.length === 0) { hideModal(); return; }
+    function lockCashier() {
+      isCashierUnlocked = false;
+      document.getElementById('cashierLockScreen').style.display = 'block';
+      document.getElementById('cashierWorkspace').style.display = 'none';
+      document.getElementById('currentRoleBadge').textContent = 'عرض عام';
+      document.getElementById('currentRoleBadge').style.color = '#94a3b8';
+    }
 
-            dailyReport.totalSales += t.total;
-            dailyReport.ordersCount += 1;
-            // افتراض سداد كاش لتحديث التقارير
-            dailyReport.cash += t.total;
+    function initCashierView() {
+      const select = document.getElementById('cashierTableSelect');
+      const currentVal = select.value || '1';
+      select.innerHTML = appData.tables.map(t => {
+        const status = t.orders.length > 0 ? ' (مشغولة 🔴)' : ' (متاحة 🟢)';
+        return `<option value="${t.id}">طاولة ${t.id}${status}</option>`;
+      }).join('');
+      select.value = currentVal;
+      renderCashierTableDetails();
+    }
 
-            t.items = [];
-            t.total = 0;
-            t.busy = false;
+    function renderCashierTableDetails() {
+      const tableId = parseInt(document.getElementById('cashierTableSelect').value);
+      const table = appData.tables.find(t => t.id === tableId);
+      const box = document.getElementById('cashierActiveTableBox');
 
-            hideModal();
-            renderTables();
-        }
+      const total = table.orders.reduce((sum, item) => sum + (item.price * item.qty), 0);
 
-        function renderAdminMenu() {
-            document.getElementById('adminMenuItems').innerHTML = MENU_ITEMS.map(i => `
-                <div class="item-row">
-                    <span><strong>${i.name}</strong> (${i.cat})</span>
-                    <span>RM ${i.price.toFixed(2)}</span>
-                </div>
-            `).join('');
-        }
+      let ordersHtml = '';
+      if (table.orders.length === 0) {
+        ordersHtml = '<p style="text-align:center; color:var(--text-muted); padding:14px 0;">لا توجد طلبات على هذه الطاولة.</p>';
+      } else {
+        ordersHtml = table.orders.map((item, idx) => `
+          <div class="order-row">
+            <div>
+              <strong>${item.name}</strong>
+              <div style="font-size:0.8rem; color:var(--text-muted);">RM ${item.price.toFixed(2)}</div>
+            </div>
+            <div class="qty-controls">
+              <button class="qty-btn" onclick="changeOrderQty(${table.id}, ${idx}, -1)">-</button>
+              <span>${item.qty}</span>
+              <button class="qty-btn" onclick="changeOrderQty(${table.id}, ${idx}, 1)">+</button>
+            </div>
+          </div>
+        `).join('');
+      }
 
-        function renderAnalytics() {
-            document.getElementById('repTotalSales').textContent = `RM ${dailyReport.totalSales.toFixed(2)}`;
-            document.getElementById('repOrdersCount').textContent = dailyReport.ordersCount;
-            document.getElementById('repCash').textContent = `RM ${dailyReport.cash.toFixed(2)}`;
-            document.getElementById('repCard').textContent = `RM ${dailyReport.card.toFixed(2)}`;
-        }
-    </script>
+      box.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <h3>إدارة طاولة ${table.id}</h3>
+          <button class="btn btn-gold btn-sm" onclick="openCashierAddModal()">+ إضافة صنف</button>
+        </div>
+
+        ${ordersHtml}
+
+        <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border-color); display:flex; justify-content:space-between; font-size:1.1rem; font-weight:800;">
+          <span>المجموع المستحق:</span>
+          <span class="text-gold">RM ${total.toFixed(2)}</span>
+        </div>
+
+        ${table.orders.length > 0 ? `
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-top:14px;">
+            <button class="btn btn-green" onclick="checkoutTable(${table.id}, 'cash')">تأكيد دفع كاش 💵</button>
+            <button class="btn btn-blue" onclick="checkoutTable(${table.id}, 'qr')">تأكيد دفع QR / بطاقة 💳</button>
+          </div>
+          <button class="btn btn-red btn-block btn-sm" style="margin-top:10px;" onclick="resetTableOnly(${table.id})">إلغاء الطلب وتصفير الطاولة</button>
+        ` : ''}
+      `;
+    }
+
+    function openCashierAddModal() {
+      document.getElementById('cashierItemSearch').value = '';
+      selectedCashierCategory = 'الكل';
+      renderCashierMenuPicker();
+      document.getElementById('cashierAddModal').classList.add('open');
+    }
+
+    function closeCashierAddModal() {
+      document.getElementById('cashierAddModal').classList.remove('open');
+    }
+
+    function renderCashierMenuPicker() {
+      const catBar = document.getElementById('cashierCategoryBar');
+      const allCats = ['الكل', ...appData.categories];
+      catBar.innerHTML = allCats.map(cat => `
+        <button class="cat-btn ${selectedCashierCategory === cat ? 'active' : ''}" onclick="selectedCashierCategory='${cat}'; renderCashierMenuPicker();">${cat}</button>
+      `).join('');
+
+      const query = document.getElementById('cashierItemSearch').value.trim().toLowerCase();
+      const list = document.getElementById('cashierMenuPickerList');
+
+      const filtered = appData.menu.filter(m =>
+        (selectedCashierCategory === 'الكل' || m.category === selectedCashierCategory) &&
+        (query === '' || m.name.toLowerCase().includes(query))
+      );
+
+      list.innerHTML = filtered.map(item => `
+        <div class="menu-item">
+          <div class="menu-item-info">
+            <h4>${item.name}</h4>
+            <span>${item.category} - RM ${item.price.toFixed(2)}</span>
+          </div>
+          <button class="btn btn-green btn-sm" onclick="addItemToActiveTable(${item.id})">+ إضافة</button>
+        </div>
+      `).join('');
+    }
+
+    function addItemToActiveTable(menuItemId) {
+      const tableId = parseInt(document.getElementById('cashierTableSelect').value);
+      const table = appData.tables.find(t => t.id === tableId);
+      const menuItem = appData.menu.find(m => m.id === menuItemId);
+
+      const existing = table.orders.find(o => o.id === menuItem.id);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        table.orders.push({
+          id: menuItem.id,
+          name: menuItem.name,
+          price: menuItem.price,
+          qty: 1
+        });
+      }
+
+      saveData();
+      initCashierView();
+    }
+
+    function changeOrderQty(tableId, orderIdx, delta) {
+      const table = appData.tables.find(t => t.id === tableId);
+      table.orders[orderIdx].qty += delta;
+      if (table.orders[orderIdx].qty <= 0) {
+        table.orders.splice(orderIdx, 1);
+      }
+      saveData();
+      initCashierView();
+    }
+
+    function checkoutTable(tableId, method) {
+      const table = appData.tables.find(t => t.id === tableId);
+      if (table.orders.length === 0) return;
+
+      const total = table.orders.reduce((sum, item) => sum + (item.price * item.qty), 0);
+      const now = new Date();
+      const dateISO = now.toISOString().split('T')[0];
+      const timeStr = now.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }) + ' - ' + dateISO;
+
+      appData.invoices.push({
+        id: appData.invoices.length + 1001,
+        tableId: table.id,
+        items: [...table.orders],
+        total: total,
+        method: method,
+        dateISO: dateISO,
+        timeStr: timeStr
+      });
+
+      table.orders = [];
+      saveData();
+      alert(`تم تأكيد الدفع (${method === 'cash' ? 'كاش' : 'QR/بطاقة'}) بمبلغ RM ${total.toFixed(2)} وتصفير طاولة ${table.id}`);
+      initCashierView();
+    }
+
+    function resetTableOnly(tableId) {
+      if (!confirm('هل أنت متأكد من إلغاء الطلب وتصفير الطاولة بدون تسجيل مبيعات؟')) return;
+      const table = appData.tables.find(t => t.id === tableId);
+      table.orders = [];
+      saveData();
+      initCashierView();
+    }
+
+    // ================= 5. شاشة الإدارة (محمية بكلمة مرور مستقلة) =================
+    function unlockAdmin() {
+      const pin = document.getElementById('adminPinInput').value;
+      if (pin === appData.pins.admin) {
+        isAdminUnlocked = true;
+        document.getElementById('adminPinInput').value = '';
+        document.getElementById('adminLockScreen').style.display = 'none';
+        document.getElementById('adminWorkspace').style.display = 'block';
+        document.getElementById('currentRoleBadge').textContent = 'وضع الإدارة (Admin)';
+        document.getElementById('currentRoleBadge').style.color = '#f59e0b';
+        initAdminView();
+      } else {
+        alert('رمز مرور الإدارة غير صحيح!');
+      }
+    }
+
+    function lockAdmin() {
+      isAdminUnlocked = false;
+      document.getElementById('adminLockScreen').style.display = 'block';
+      document.getElementById('adminWorkspace').style.display = 'none';
+      document.getElementById('currentRoleBadge').textContent = 'عرض عام';
+      document.getElementById('currentRoleBadge').style.color = '#94a3b8';
+    }
+
+    function initAdminView() {
+      const catSelect = document.getElementById('newItemCategory');
+      catSelect.innerHTML = appData.categories.map(c => `<option value="${c}">${c}</option>`).join('');
+      document.getElementById('setCashierPin').value = appData.pins.cashier;
+      document.getElementById('setAdminPin').value = appData.pins.admin;
+      renderAdminItems();
+    }
+
+    function addCategory() {
+      const name = document.getElementById('newCategoryName').value.trim();
+      if (!name) return;
+      if (!appData.categories.includes(name)) {
+        appData.categories.push(name);
+        saveData();
+        document.getElementById('newCategoryName').value = '';
+        initAdminView();
+        alert('تم إضافة القسم بنجاح');
+      } else {
+        alert('هذا القسم موجود بالفعل');
+      }
+    }
+
+    function addMenuItem() {
+      const category = document.getElementById('newItemCategory').value;
+      const name = document.getElementById('newItemName').value.trim();
+      const price = parseFloat(document.getElementById('newItemPrice').value);
+
+      if (!name || isNaN(price) || price <= 0) {
+        alert('يرجى إدخال اسم الصنف وسعر صحيح');
+        return;
+      }
+
+      appData.menu.push({
+        id: Date.now(),
+        category,
+        name,
+        price
+      });
+
+      saveData();
+      document.getElementById('newItemName').value = '';
+      document.getElementById('newItemPrice').value = '';
+      renderAdminItems();
+      alert('تمت إضافة الصنف للمنيو بنجاح');
+    }
+
+    function renderAdminItems() {
+      const query = document.getElementById('adminSearchItem').value.trim().toLowerCase();
+      document.getElementById('adminTotalItemsCount').textContent = appData.menu.length;
+
+      const filtered = appData.menu.filter(m =>
+        query === '' || m.name.toLowerCase().includes(query) || m.category.toLowerCase().includes(query)
+      );
+
+      const listEl = document.getElementById('adminItemsList');
+      listEl.innerHTML = filtered.map(item => `
+        <div class="menu-item">
+          <div class="menu-item-info">
+            <h4>${item.name}</h4>
+            <span>${item.category} | RM ${item.price.toFixed(2)}</span>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button class="btn btn-blue btn-sm" onclick="editMenuItemPrice(${item.id})">سعر</button>
+            <button class="btn btn-red btn-sm" onclick="deleteMenuItem(${item.id})">حذف</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function editMenuItemPrice(id) {
+      const item = appData.menu.find(m => m.id === id);
+      const newPrice = prompt(`أدخل السعر الجديد لصنف (${item.name}):`, item.price);
+      if (newPrice !== null && !isNaN(parseFloat(newPrice)) && parseFloat(newPrice) > 0) {
+        item.price = parseFloat(newPrice);
+        saveData();
+        renderAdminItems();
+      }
+    }
+
+    function deleteMenuItem(id) {
+      if (!confirm('حذف هذا الصنف من المنيو؟')) return;
+      appData.menu = appData.menu.filter(m => m.id !== id);
+      saveData();
+      renderAdminItems();
+    }
+
+    function updatePins() {
+      const cPin = document.getElementById('setCashierPin').value.trim();
+      const aPin = document.getElementById('setAdminPin').value.trim();
+      if (cPin.length < 4 || aPin.length < 4) {
+        alert('يجب أن يكون رمز المرور 4 أرقام على الأقل');
+        return;
+      }
+      appData.pins.cashier = cPin;
+      appData.pins.admin = aPin;
+      saveData();
+      alert('تم تحديث رموز المرور بنجاح');
+    }
+
+    function clearAllSales() {
+      if (!confirm('تحذير: سيتم مسح جميع الفواتير وسجل المبيعات نهائياً! هل تريد المتابعة؟')) return;
+      appData.invoices = [];
+      saveData();
+      alert('تم تصفير سجل المبيعات');
+    }
+
+    // تشغيل العرض الأولي
+    renderPublicTables();
+  </script>
 </body>
 </html>
