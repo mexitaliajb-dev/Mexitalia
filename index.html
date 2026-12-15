@@ -564,6 +564,23 @@
       cursor: pointer;
     }
 
+    /* Toast Notification */
+    .toast-alert {
+      position: fixed;
+      top: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--accent-green);
+      color: #052e16;
+      padding: 10px 18px;
+      border-radius: 25px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+      z-index: 200;
+      display: none;
+    }
+
     /* Print Styles for QR Codes */
     @media print {
       body {
@@ -587,6 +604,9 @@
 </head>
 <body>
 
+  <!-- إشعار فوري عند وصول طلب -->
+  <div id="liveToast" class="toast-alert">🔔 وصل طلب جديد!</div>
+
   <!-- Header -->
   <header>
     <div class="brand">
@@ -603,11 +623,15 @@
       <div class="card-box" style="border-color: var(--accent-gold); text-align:center;">
         <h2 style="color:var(--accent-gold); margin-bottom:4px;">أهلاً بك في MEXITALIA</h2>
         <p style="font-size:0.9rem; color:var(--text-main);">أنت تطلب الآن من <strong id="custTableLabel" style="color:var(--accent-green);">طاولة 1</strong></p>
+        <button class="btn btn-dark btn-sm" style="margin-top:10px;" onclick="openCustomerHistoryModal()">📋 متابعة طلباتي السابقة والفاتورة</button>
       </div>
 
-      <!-- الطلبات السابقة المؤكدة على الطاولة -->
-      <div class="card-box" id="custConfirmedOrdersBox" style="display:none;">
-        <h4 style="color:var(--accent-green); margin-bottom:8px;">طلباتك المؤكدة على الطاولة:</h4>
+      <!-- ملخص الطلبات المؤكدة مباشرة على الشاشة -->
+      <div class="card-box" id="custConfirmedOrdersBox" style="display:none; border-color: var(--accent-green);">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <h4 style="color:var(--accent-green);">✅ طلباتك المؤكدة على الطاولة:</h4>
+          <span class="status-pill free">قيد التجهيز</span>
+        </div>
         <div id="custConfirmedList"></div>
         <div style="margin-top:8px; padding-top:8px; border-top:1px solid var(--border-color); display:flex; justify-content:space-between; font-weight:800;">
           <span>إجمالي الفاتورة الحالية:</span>
@@ -794,7 +818,7 @@
 
   <!-- شريط سلة الزبون العائم (يظهر فقط عند الدخول عبر QR الطاولة) -->
   <div class="customer-cart-bar" id="customerCartBar" onclick="openCustomerCartModal()">
-    <span>🛒 سلة طلباتك (<span id="custCartCount">0</span>)</span>
+    <span>🛒 سلة طلباتك الجديدة (<span id="custCartCount">0</span>)</span>
     <span id="custCartTotal">RM 0.00</span>
   </div>
 
@@ -811,6 +835,21 @@
         <span class="text-gold" id="modalCustCartTotal">RM 0.00</span>
       </div>
       <button class="btn btn-green btn-block" style="margin-top:14px;" onclick="submitCustomerOrder()">✅ إرسال الطلب الآن</button>
+    </div>
+  </div>
+
+  <!-- نافذة متابعة طلبات الزبون السابقة وحالتها -->
+  <div class="modal-overlay" id="customerHistoryModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>📋 طلبات طاولتك المسجلة</h3>
+        <button class="btn btn-dark btn-sm" onclick="closeCustomerHistoryModal()">إغلاق</button>
+      </div>
+      <div id="custHistoryList"></div>
+      <div style="margin-top:14px; padding-top:10px; border-top:1px solid var(--border-color); display:flex; justify-content:space-between; font-weight:800; font-size:1.05rem;">
+        <span>المجموع الكلي للطاولة:</span>
+        <span class="text-gold" id="custHistoryTotal">RM 0.00</span>
+      </div>
     </div>
   </div>
 
@@ -871,7 +910,9 @@
   </nav>
 
   <script>
-    // البيانات الافتراضية للنظام
+    const STORAGE_KEY = 'mexitalia_pos_v3';
+    const syncChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('mexitalia_sync_channel') : null;
+
     const DEFAULT_DATA = {
       pins: {
         cashier: '1111',
@@ -908,31 +949,75 @@
       invoices: []
     };
 
-    // تحميل البيانات من LocalStorage
-    let appData = JSON.parse(localStorage.getItem('mexitalia_pos_v2')) || DEFAULT_DATA;
+    let appData = JSON.parse(localStorage.getItem(STORAGE_KEY)) || DEFAULT_DATA;
 
-    function saveData() {
-      localStorage.setItem('mexitalia_pos_v2', JSON.stringify(appData));
+    function showToast(msg) {
+      const toast = document.getElementById('liveToast');
+      toast.textContent = msg;
+      toast.style.display = 'block';
+      setTimeout(() => { toast.style.display = 'none'; }, 3500);
     }
 
-    // حالة الجلسة الحالية
+    function saveData(notifyMsg = null) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+      if (syncChannel) {
+        syncChannel.postMessage({ type: 'SYNC_UPDATE', data: appData, msg: notifyMsg });
+      }
+    }
+
+    function handleIncomingSync(newData, msg) {
+      if (!newData) return;
+      appData = newData;
+      if (msg && !qrTableId) {
+        showToast(msg);
+      }
+      refreshCurrentScreen();
+    }
+
+    // الاستماع للتحديثات الفورية بين التبويبات والنوافذ
+    window.addEventListener('storage', (e) => {
+      if (e.key === STORAGE_KEY && e.newValue) {
+        handleIncomingSync(JSON.parse(e.newValue), '🔔 تم تحديث الطلبات!');
+      }
+    });
+
+    if (syncChannel) {
+      syncChannel.onmessage = (event) => {
+        if (event.data && event.data.type === 'SYNC_UPDATE') {
+          handleIncomingSync(event.data.data, event.data.msg);
+        }
+      };
+    }
+
+    function refreshCurrentScreen() {
+      if (qrTableId) {
+        renderCustomerConfirmedOrders();
+        return;
+      }
+      const activePane = document.querySelector('.tab-pane.active');
+      if (!activePane) return;
+      if (activePane.id === 'tab-tables') renderPublicTables();
+      if (activePane.id === 'tab-menu') renderPublicMenu();
+      if (activePane.id === 'tab-reports') renderReports();
+      if (activePane.id === 'tab-cashier' && isCashierUnlocked) initCashierView();
+      if (activePane.id === 'tab-admin' && isAdminUnlocked) renderAdminItems();
+    }
+
     let isCashierUnlocked = false;
     let isAdminUnlocked = false;
     let selectedPublicCategory = 'الكل';
     let selectedCashierCategory = 'الكل';
 
-    // متغيرات وضع الزبون عبر QR
     let qrTableId = null;
     let customerCart = [];
     let selectedCustCategory = 'الكل';
 
-    // التحقق من وجود ?table=X في الرابط عند الفتح
+    // التحقق من وضع QR عند فتح الرابط
     function checkQrTableMode() {
       const params = new URLSearchParams(window.location.search);
       const tParam = parseInt(params.get('table'));
       if (!isNaN(tParam) && tParam >= 1 && tParam <= appData.tables.length) {
         qrTableId = tParam;
-        // إخفاء شريط التنقل العام وتبويبات الموظفين
         document.getElementById('mainBottomNav').style.display = 'none';
         document.querySelectorAll('.tab-pane').forEach(el => el.classList.remove('active'));
         document.getElementById('customer-qr-view').style.display = 'block';
@@ -952,6 +1037,10 @@
 
     // ================= منطق طلبات الزبون عبر QR =================
     function renderCustomerConfirmedOrders() {
+      // قراءة أحدث حالة من التخزين لضمان رؤية الطلب دائماً
+      const latest = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      if (latest) appData = latest;
+
       const table = appData.tables.find(t => t.id === qrTableId);
       const box = document.getElementById('custConfirmedOrdersBox');
       if (!table || table.orders.length === 0) {
@@ -967,6 +1056,33 @@
       `).join('');
       const total = table.orders.reduce((s, o) => s + (o.price * o.qty), 0);
       document.getElementById('custConfirmedTotal').textContent = `RM ${total.toFixed(2)}`;
+    }
+
+    function openCustomerHistoryModal() {
+      renderCustomerConfirmedOrders();
+      const table = appData.tables.find(t => t.id === qrTableId);
+      const list = document.getElementById('custHistoryList');
+      if (!table || table.orders.length === 0) {
+        list.innerHTML = '<p style="text-align:center; color:var(--text-muted); padding:16px 0;">لا توجد طلبات مسجلة على طاولتك حتى الآن.</p>';
+        document.getElementById('custHistoryTotal').textContent = 'RM 0.00';
+      } else {
+        list.innerHTML = table.orders.map(o => `
+          <div class="order-row">
+            <div>
+              <strong>${o.name}</strong>
+              <div style="font-size:0.8rem; color:var(--text-muted);">الكمية: ${o.qty} × RM ${o.price.toFixed(2)}</div>
+            </div>
+            <span class="text-green" style="font-weight:700;">RM ${(o.price * o.qty).toFixed(2)}</span>
+          </div>
+        `).join('');
+        const total = table.orders.reduce((s, o) => s + (o.price * o.qty), 0);
+        document.getElementById('custHistoryTotal').textContent = `RM ${total.toFixed(2)}`;
+      }
+      document.getElementById('customerHistoryModal').classList.add('open');
+    }
+
+    function closeCustomerHistoryModal() {
+      document.getElementById('customerHistoryModal').classList.remove('open');
     }
 
     function renderCustomerMenu() {
@@ -1076,6 +1192,11 @@
 
     function submitCustomerOrder() {
       if (customerCart.length === 0) return;
+
+      // تحديث البيانات من التخزين قبل الدمج لمنع تضارب الطلبات
+      const latest = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      if (latest) appData = latest;
+
       const table = appData.tables.find(t => t.id === qrTableId);
 
       customerCart.forEach(cItem => {
@@ -1087,12 +1208,12 @@
         }
       });
 
-      saveData();
+      saveData(`🔔 طلب جديد من طاولة ${qrTableId}!`);
       customerCart = [];
       updateCustomerCartBar();
       closeCustomerCartModal();
       renderCustomerConfirmedOrders();
-      alert(`تم إرسال طلبك بنجاح إلى طاولة ${qrTableId}!`);
+      showToast(`✅ تم إرسال طلبك لطاولة ${qrTableId}`);
     }
 
     // ================= التنقل بين التبويبات الخمسة =================
@@ -1122,7 +1243,7 @@
       if (tabName === 'admin' && isAdminUnlocked) initAdminView();
     }
 
-    // ================= 1. شاشة الطاولات العامة (للقراءة فقط) =================
+    // ================= 1. شاشة الطاولات العامة =================
     function renderPublicTables() {
       const grid = document.getElementById('publicTablesGrid');
       grid.innerHTML = '';
@@ -1279,7 +1400,7 @@
       `).join('');
     }
 
-    // ================= 4. شاشة الكاشير (محمية بكلمة مرور) =================
+    // ================= 4. شاشة الكاشير =================
     function unlockCashier() {
       const pin = document.getElementById('cashierPinInput').value;
       if (pin === appData.pins.cashier) {
@@ -1464,7 +1585,7 @@
       initCashierView();
     }
 
-    // ================= 5. شاشة الإدارة (محمية بكلمة مرور مستقلة) =================
+    // ================= 5. شاشة الإدارة =================
     function unlockAdmin() {
       const pin = document.getElementById('adminPinInput').value;
       if (pin === appData.pins.admin) {
@@ -1497,7 +1618,6 @@
       renderAdminItems();
     }
 
-    // توليد أكواد QR لكل طاولة
     function renderAdminQrCodes() {
       const grid = document.getElementById('adminQrGrid');
       const baseUrl = window.location.origin + window.location.pathname;
@@ -1624,10 +1744,10 @@
       alert('تم تصفير سجل المبيعات');
     }
 
-    // بدء التشغيل (فحص وضع QR أولاً، وإلا فتح وضع النظام العام)
+    // بدء التشغيل
     if (!checkQrTableMode()) {
       renderPublicTables();
     }
   </script>
 </body>
-      </html>
+</html>
