@@ -1,148 +1,30 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Mexitalia - نظام المطعم والكاشير</title>
-    <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
-        body { background: #0f172a; color: #f8fafc; min-height: 100vh; padding-bottom: 70px; }
-        
-        /* شاشة السكون */
-        #screensaver { position: fixed; inset: 0; background: #000; z-index: 2000; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; }
-        #screensaver img { max-width: 80vw; max-height: 60vh; object-fit: contain; }
-        #screensaver p { margin-top: 20px; font-size: 1.2rem; color: #cbd5e1; }
-
-        /* التنقل */
-        .nav-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #1e293b; display: flex; justify-content: space-around; padding: 10px 0; border-top: 1px solid #334155; z-index: 1000; }
-        .nav-btn { background: none; border: none; color: #94a3b8; font-size: 0.9rem; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; }
-        .nav-btn.active { color: #f59e0b; font-weight: bold; }
-
-        /* الأقسام */
-        .section { display: none; padding: 20px; max-width: 1200px; margin: 0 auto; }
-        .section.active { display: block; }
-        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
-        
-        /* الشبكات */
-        .grid-tables { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 15px; }
-        .card { background: #1e293b; padding: 15px; border-radius: 10px; text-align: center; border: 1px solid #334155; }
-        
-        /* زرار التحكم */
-        .btn { background: #f59e0b; color: #000; border: none; padding: 10px 15px; border-radius: 5px; font-weight: bold; cursor: pointer; }
-    </style>
-</head>
-<body>
-
-    <!-- شاشة السكون التفاعلية -->
-    <div id="screensaver" onclick="dismissScreensaver()">
-        <img id="screensaver-img" src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=800" alt="عرض الأصناف" />
-        <p>اضغط في أي مكان للدخول للنظام</p>
-    </div>
-
-    <!-- المحتوى الرئيسي (للإدارة والكاشير) -->
-    <div id="main-content">
-        
-        <!-- قسم الكاشير والطلبات -->
-        <section id="cashier-section" class="section active">
-            <div class="header">
-                <h2>شاشة الكاشير والطلبات</h2>
-            </div>
-            <div id="orders-list">لا توجد طلبات نشطة حالياً</div>
-        </section>
-
-        <!-- قسم الطاولات -->
-        <section id="tables-section" class="section">
-            <div class="header">
-                <h2>إدارة الطاولات (20 صالة + 10 تيك أواي)</h2>
-            </div>
-            <div class="grid-tables" id="tables-grid"></div>
-        </section>
-
-        <!-- قسم المنيو (للإدارة) -->
-        <section id="admin-section" class="section">
-            <div class="header">
-                <h2>إدارة المنيو والأصناف</h2>
-                <button class="btn">+ إضافة صنف</button>
-            </div>
-            <div id="admin-menu"></div>
-        </section>
-    </div>
-
-    <!-- شريط التنقل السفلي -->
-    <nav class="nav-bar">
-        <button class="nav-btn active" onclick="switchSection('cashier-section', this)">🧾 الكاشير</button>
-        <button class="nav-btn" onclick="switchSection('tables-section', this)">🪑 الطاولات</button>
-        <button class="nav-btn" onclick="switchSection('admin-section', this)">⚙️ الإدارة</button>
-    </nav>
-
-    <!-- نافذة الـ QR الخاصة بالطاولة -->
-    <div id="qr-modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.8); z-index:3000; align-items:center; justify-content:center;">
-        <div class="card" style="width:90%; max-width:400px; padding:30px;">
-            <h3 id="qr-title">QR Code</h3>
-            <div style="background:#fff; padding:20px; display:inline-block; margin:20px 0; border-radius:10px;">
-                <!-- مكان كود الـ QR الديناميكي -->
-                <svg id="qr-svg" width="150" height="150"></svg>
-            </div>
-            <p style="font-size:0.8rem; color:#94a3b8; margin-bottom:20px;">امسح الكود لفتح المنيو ومتابعة الطلب الخاص بهذه الطاولة فقط</p>
-            <button class="btn" onclick="closeQR()">إغلاق</button>
-        </div>
-    </div>
-
-    <script>
-        // مصفوفة صور لشاشة السكون
-        const screensaverImages = [
-            'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=800',
-            'https://images.unsplash.com/photo-1565299585323-38d6b0865b47?w=800',
-            'https://images.unsplash.com/photo-1513104890138-7c749659a591?w=800'
-        ];
-        let currentImgIndex = 0;
-
-        // تبديل تلقائي للصور
-        setInterval(() => {
-            currentImgIndex = (currentImgIndex + 1) % screensaverImages.length;
-            document.getElementById('screensaver-img').src = screensaverImages[currentImgIndex];
-        }, 4000);
-
-        function dismissScreensaver() {
-            document.getElementById('screensaver').style.display = 'none';
-        }
-
-        // تبديل الشاشات
-        function switchSection(sectionId, btn) {
-            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
-            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-            document.getElementById(sectionId).classList.add('active');
-            btn.classList.add('active');
-        }
-
-        // توليد الطاولات (20 صالة + 10 تيك أواي)
-        const tablesGrid = document.getElementById('tables-grid');
-        for (let i = 1; i <= 20; i++) {
-            tablesGrid.innerHTML += `
-                <div class="card">
-                    <h4>طاولة ${i}</h4>
-                    <p style="font-size:0.8rem; color:#10b981; margin: 10px 0;">متاحة</p>
-                    <button class="btn" style="width:100%;" onclick="openQR('طاولة ${i}')">الـ QR</button>
-                </div>
-            `;
-        }
-        for (let i = 1; i <= 10; i++) {
-            tablesGrid.innerHTML += `
-                <div class="card">
-                    <h4>تيك أواي ${i}</h4>
-                    <p style="font-size:0.8rem; color:#94a3b8; margin: 10px 0;">طلب خارجي</p>
-                </div>
-            `;
-        }
-
-        function openQR(tableName) {
-            document.getElementById('qr-title').innerText = 'QR - ' + tableName;
-            document.getElementById('qr-modal').style.display = 'flex';
-        }
-
-        function closeQR() {
-            document.getElementById('qr-modal').style.display = 'none';
-        }
-    </script>
-</body>
-</html>
+const menuItems = [
+  {
+    id: 201,
+    category: "شوربات",
+    name: "شوربة المشروم",
+    price: 18.00,
+    options: ["خبز ثوم إضافي", "بدون فلفل"]
+  },
+  {
+    id: 301,
+    category: "سلطات",
+    name: "سلطة مكسيكية",
+    price: 21.00,
+    options: ["صوص إضافي", "حار"]
+  },
+  {
+    id: 501,
+    category: "سناكس وناتشوز",
+    name: "بطاطس مقلية",
+    price: 12.00,
+    options: ["جبن إضافي", "كاتشب زيادة", "رز زيادة"]
+  },
+  {
+    id: 901,
+    category: "مشروبات",
+    name: "مشروب غازي / عصير",
+    price: 6.00,
+    options: ["ساقع (ثلج)", "سخون"]
+  }
+];
