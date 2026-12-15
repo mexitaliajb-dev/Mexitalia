@@ -3,245 +3,1341 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MEXITALIA POS - نظام الطلبات الذكي</title>
-
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-
+  <title>MEXITALIA — نظام الكاشير ومنيو QR المتكامل</title>
   <style>
     :root {
-      --bg-main: #0b1120;
-      --bg-card: #162032;
-      --border-color: #263349;
-      --text-main: #f8fafc;
-      --text-muted: #94a3b8;
-      --accent-gold: #f59e0b;
-      --accent-green: #10b981;
+      --bg: #0c0c0e;
+      --card: #151519;
+      --card-2: #1d1d24;
+      --gold: #d4a84f;
+      --gold-hover: #e3ba63;
+      --text: #f4f4f6;
+      --muted: #9e9ea8;
+      --danger: #e5484d;
+      --success: #30a46c;
+      --info: #3b82f6;
+      --border: rgba(255, 255, 255, 0.09);
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    }
-
-    body {
-      background-color: var(--bg-main);
-      color: var(--text-main);
-      padding-bottom: 100px;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 60px; }
 
     header {
-      background-color: #0f172a;
-      border-bottom: 1px solid var(--border-color);
-      padding: 16px 20px;
+      background: #111115;
+      border-bottom: 1px solid var(--border);
+      padding: 13px 18px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       position: sticky;
       top: 0;
-      z-index: 10;
+      z-index: 30;
+      gap: 10px;
+      flex-wrap: wrap;
     }
+    .brand h1 { font-size: 18px; letter-spacing: 1.5px; color: var(--gold); }
+    .brand p { font-size: 11px; color: var(--muted); }
 
-    .brand-title {
-      font-size: 1.25rem;
-      font-weight: 800;
-      color: var(--accent-gold);
+    .top-actions { display: flex; gap: 7px; align-items: center; flex-wrap: wrap; }
+
+    button {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 9px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      transition: 0.15s;
     }
+    button:hover { border-color: var(--gold); }
+    button.primary { background: var(--gold); color: #111; border: none; }
+    button.primary:hover { background: var(--gold-hover); }
+    button.danger { background: rgba(229, 72, 77, 0.18); color: #ff8a8f; border-color: rgba(229, 72, 77, 0.4); }
+    button.success { background: rgba(48, 164, 108, 0.2); color: #6ee7b7; border-color: rgba(48, 164, 108, 0.4); }
+    button.info { background: rgba(59, 130, 246, 0.2); color: #93c5fd; border-color: rgba(59, 130, 246, 0.4); }
 
-    .brand-sub {
-      font-size: 0.85rem;
-      color: var(--text-muted);
-    }
-
-    .container {
-      max-width: 900px;
-      margin: 20px auto;
-      padding: 0 16px;
-    }
-
-    .hero-box {
-      background-color: var(--bg-card);
-      border: 1px solid var(--border-color);
-      border-radius: 12px;
-      padding: 20px;
-      margin-bottom: 20px;
-      text-align: center;
-    }
-
-    .hero-box h1 {
-      font-size: 1.35rem;
-      color: var(--accent-gold);
-      margin-bottom: 6px;
-    }
-
-    .menu-list {
+    .nav-tabs {
       display: flex;
-      flex-direction: column;
-      gap: 12px;
+      gap: 8px;
+      padding: 10px 18px;
+      overflow-x: auto;
+      border-bottom: 1px solid var(--border);
+      background: #101014;
+    }
+    .nav-tabs button.active { background: var(--gold); color: #111; border-color: var(--gold); }
+
+    .container { max-width: 1260px; margin: 18px auto; padding: 0 16px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 15px;
+    }
+    .card h2, .card h3 { margin-bottom: 10px; font-size: 16px; color: var(--gold); }
+    .muted { color: var(--muted); font-size: 12.5px; line-height: 1.45; }
+    .price { color: var(--gold); font-weight: 700; font-size: 14px; }
+
+    input, select, textarea {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 9px 11px;
+      border-radius: 9px;
+      font-size: 13.5px;
+      width: 100%;
     }
 
-    .menu-item {
-      background-color: var(--bg-card);
-      border: 1px solid var(--border-color);
-      border-radius: 12px;
-      padding: 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .item-info h4 {
-      font-size: 1.05rem;
-    }
-
-    .item-price {
-      color: var(--accent-gold);
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
       font-weight: 700;
     }
+    .badge.free { background: rgba(48, 164, 108, 0.2); color: #6ee7b7; }
+    .badge.busy { background: rgba(212, 168, 79, 0.22); color: var(--gold); }
+    .badge.done { background: rgba(255, 255, 255, 0.12); color: var(--muted); }
+    .badge.out { background: rgba(229, 72, 77, 0.2); color: #ff8a8f; }
 
-    .add-btn {
-      background-color: #1e293b;
-      color: var(--text-main);
-      border: 1px solid var(--border-color);
-      border-radius: 8px;
-      padding: 10px 16px;
-      font-weight: 700;
-      cursor: pointer;
+    /* PIN Section */
+    .pin-box { max-width: 440px; margin: 22px auto; text-align: center; }
+    .pin-dots { display: flex; justify-content: center; gap: 10px; margin: 10px 0; }
+    .dot {
+      width: 17px; height: 17px; border-radius: 50%;
+      border: 2px solid var(--gold); background: transparent;
     }
+    .dot.filled { background: var(--gold); }
+    .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+    .keypad button { padding: 11px; font-size: 15px; }
+    .err { color: #ff8a8f; font-size: 13px; margin-top: 8px; min-height: 18px; }
 
-    .cart-bar {
-      background-color: var(--bg-card);
-      border: 1px solid var(--border-color);
-      border-radius: 12px;
-      padding: 14px 16px;
-      margin-top: 20px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+    .cat-pills { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 10px; }
+    .cat-pills button { white-space: nowrap; padding: 6px 11px; font-size: 12px; }
+    .cat-pills button.active { background: var(--gold); color: #111; border-color: var(--gold); }
+
+    .table-card { cursor: pointer; }
+    .table-card.selected { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold); }
+    .row-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); gap: 8px; flex-wrap: wrap; }
+    .stat-row { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px dashed var(--border); font-size: 13.5px; }
+    .qty-box { display: inline-flex; align-items: center; gap: 6px; }
+    .qty-box button { padding: 4px 9px; font-size: 13px; }
+
+    /* Add-on Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72);
+      display: flex; align-items: center; justify-content: center; z-index: 60; padding: 14px;
     }
+    .modal-card {
+      background: var(--card); border: 1px solid var(--gold); border-radius: 16px;
+      max-width: 480px; width: 100%; padding: 18px; max-height: 90vh; overflow-y: auto;
+    }
+    .addon-option {
+      display: flex; justify-content: space-between; align-items: center;
+      background: var(--card-2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 9px 12px; margin-bottom: 8px; cursor: pointer;
+    }
+    .addon-option:hover { border-color: var(--gold); }
 
-    .submit-btn {
-      background-color: var(--accent-green);
-      color: #06281e;
-      border: none;
-      border-radius: 10px;
-      padding: 12px 22px;
-      font-size: 1rem;
-      font-weight: 800;
-      cursor: pointer;
+    .hidden { display: none !important; }
+
+    @media print {
+      body * { visibility: hidden; }
+      #receiptPrint, #receiptPrint * { visibility: visible; }
+      #receiptPrint { position: fixed; left: 0; top: 0; width: 80mm; color: #000; background: #fff; font-size: 12px; padding: 6px; }
     }
   </style>
 </head>
 <body>
-  <header>
-    <div class="brand-title">MEXITALIA POS</div>
-    <div class="brand-sub">نظام الطلبات الذكي</div>
-  </header>
 
-  <div class="container">
-    <div class="hero-box">
-      <h1>أهلاً بك في MEXITALIA</h1>
-      <p>يمكنك تقديم طلباتك مباشرة من هنا</p>
+<header>
+  <div class="brand">
+    <h1>MEXITALIA</h1>
+    <p>مطبخ مكسيكي • إيطالي • عربي • العملة (RM) • بدون ضريبة</p>
+  </div>
+  <div class="top-actions">
+    <span id="roleBadge" class="badge done">منيو QR للزبون</span>
+    <button onclick="openPinScreen('owner')" id="ownerBtn">دخول المالك</button>
+    <button onclick="openPinScreen('cashier')" id="cashierBtn">دخول الكاشير</button>
+    <button onclick="logoutRole()" id="logoutBtn" class="hidden danger">خروج</button>
+  </div>
+</header>
+
+<nav class="nav-tabs" id="navTabs">
+  <button id="tab-qr" class="active" onclick="switchTab('qr')">منيو الزبون (QR)</button>
+  <button id="tab-tables" class="hidden" onclick="switchTab('tables')">الطاولات والكاشير</button>
+  <button id="tab-cash" class="hidden" onclick="switchTab('cash')">الصندوق والإغلاق (Z-Report)</button>
+  <button id="tab-menu" class="hidden" onclick="switchTab('menu')">إدارة المنيو والإضافات</button>
+  <button id="tab-settings" class="hidden" onclick="switchTab('settings')">طابعة ZYWELL والنسخ الاحتياطي</button>
+</nav>
+
+<div class="container">
+
+  <!-- PIN SETUP / LOGIN SECTION -->
+  <section id="pinSection" class="card pin-box hidden">
+    <h2 id="pinTitle">ضبط / إدخال رمز PIN</h2>
+    <p class="muted" id="pinDesc">أدخل رمزاً من 4 أرقام</p>
+
+    <div id="setupBlock" class="hidden">
+      <p class="muted" style="margin-top:10px;">إنشاء الرمز الجديد (4 أرقام)</p>
+      <div class="pin-dots" id="setupDots"></div>
+      <div class="keypad" id="setupKeypad"></div>
+
+      <p class="muted" style="margin-top:14px;">تأكيد الرمز مرة أخرى</p>
+      <div class="pin-dots" id="confirmDots"></div>
+      <div class="keypad" id="confirmKeypad"></div>
+
+      <div class="err" id="setupErr"></div>
+      <div style="display:flex; gap:8px; margin-top:10px;">
+        <button class="primary" style="flex:1;" onclick="saveNewPin()">✓ Save</button>
+        <button onclick="closePinScreen()">إلغاء</button>
+      </div>
     </div>
 
-    <div id="menuContainer" class="menu-list"></div>
-
-    <div class="cart-bar">
-      <div id="cartSummary">
-        السلة فارغة — العناصر: <strong>0</strong> | الإجمالي: <strong>RM 0.00</strong>
+    <div id="loginBlock">
+      <div class="pin-dots" id="loginDots"></div>
+      <div class="keypad" id="loginKeypad"></div>
+      <div class="err" id="loginErr"></div>
+      <div style="display:flex; gap:8px; margin-top:10px;">
+        <button class="primary" style="flex:1;" onclick="verifyPin()">دخول</button>
+        <button onclick="openSetupMode()">تعيين/تغيير الرمز</button>
+        <button onclick="closePinScreen()">إغلاق</button>
       </div>
-      <button class="submit-btn" onclick="submitOrder()">إرسال الطلب</button>
+    </div>
+  </section>
+
+  <!-- 1. CUSTOMER QR MENU & SESSION TRACKER -->
+  <section id="view-qr">
+    <div class="card" style="margin-bottom:14px;">
+      <div class="grid-2">
+        <div>
+          <label class="muted">رقم الطاولة أو سفري</label>
+          <select id="qrTableSelect" onchange="renderCustomerTracker()"></select>
+        </div>
+        <div>
+          <label class="muted">بحث في المنيو</label>
+          <input type="text" id="qrSearchInput" placeholder="ابحث باسم الصنف أو رقمه..." oninput="renderQrMenu()" />
+        </div>
+      </div>
+    </div>
+
+    <div class="cat-pills" id="qrCategoryPills"></div>
+
+    <div class="grid-2">
+      <div>
+        <div class="grid-3" id="qrMenuGrid"></div>
+      </div>
+
+      <div>
+        <div class="card" style="margin-bottom:14px;">
+          <h3>سلة الطلب الحالي</h3>
+          <div id="cartList" class="muted">السلة فارغة</div>
+          <div style="margin-top:10px;">
+            <label class="muted">ملاحظات على الطلب (اختياري)</label>
+            <input type="text" id="orderNoteInput" placeholder="مثال: بدون بصل، حار، عزل الصوص..." />
+          </div>
+          <div class="stat-row" style="margin-top:10px;">
+            <strong>الإجمالي (بدون ضريبة)</strong>
+            <strong class="price" id="cartTotal">RM 0.00</strong>
+          </div>
+          <button class="primary" onclick="submitCustomerOrder()" style="width:100%; margin-top:12px;">إرسال الطلب</button>
+        </div>
+
+        <div class="card">
+          <h3>تابع طلبك (الجلسة الحالية فقط)</h3>
+          <p class="muted" style="margin-bottom:10px;">تظهر فقط طلبات الجلسة النشطة للطاولة ولا تظهر طلبات الزبائن السابقين المكتملة.</p>
+          <div id="customerTrackerList"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. TABLES & CASHIER POS -->
+  <section id="view-tables" class="hidden">
+    <div class="grid-2">
+      <div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <h3 style="color:var(--gold); margin:0;">الطاولات</h3>
+          <button onclick="addTable()">+ إضافة طاولة</button>
+        </div>
+        <div class="grid-3" id="tablesGrid"></div>
+      </div>
+
+      <div class="card">
+        <h3 id="selectedTableTitle">اختر طاولة</h3>
+        <div id="posTableOrders"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. CASH DRAWER & Z-REPORT (OWNER ONLY) -->
+  <section id="view-cash" class="hidden">
+    <div class="grid-2">
+      <div class="card">
+        <h2>إدارة الصندوق اليومي</h2>
+        <div class="stat-row"><span>حالة اليوم</span><strong id="dayStatus">مغلق</strong></div>
+        <div class="stat-row"><span>رصيد الفكة الافتتاحي (Float)</span><strong id="floatVal">RM 0.00</strong></div>
+        <div class="stat-row"><span>المبيعات النقدية اليوم</span><strong id="cashSalesVal">RM 0.00</strong></div>
+        <div class="stat-row"><span>مبيعات الشبكة (CARD) اليوم</span><strong id="cardSalesVal">RM 0.00</strong></div>
+        <div class="stat-row"><span>إجمالي سحب الكاش (Cash Drops)</span><strong id="dropsTotalVal">RM 0.00</strong></div>
+        <div class="stat-row"><span>الكاش المتوقع في الدرج</span><strong class="price" id="expectedCashVal">RM 0.00</strong></div>
+
+        <div style="margin-top:12px; display:grid; gap:8px;">
+          <input type="number" step="0.01" id="floatInput" placeholder="مبلغ الفكة الافتتاحي أو الإضافي (RM)" />
+          <div style="display:flex; gap:8px;">
+            <button class="success" onclick="openOrAddFloat()">فتح يوم / إضافة فكة</button>
+            <button onclick="setExactFloat()">تعديل الفكة بالقيمة</button>
+          </div>
+        </div>
+
+        <div style="margin-top:14px; border-top:1px solid var(--border); padding-top:12px; display:grid; gap:8px;">
+          <h3>سحب كاش (Cash Drop)</h3>
+          <input type="number" step="0.01" id="dropAmountInput" placeholder="مبلغ السحب (RM)" />
+          <input type="text" id="dropReasonInput" placeholder="سبب السحب" />
+          <button class="danger" onclick="recordCashDrop()">تسجيل سحب الكاش</button>
+        </div>
+
+        <div style="margin-top:14px; border-top:1px solid var(--border); padding-top:12px; display:grid; gap:8px;">
+          <h3>إغلاق اليوم (Z-Report)</h3>
+          <input type="number" step="0.01" id="actualCashInput" placeholder="الكاش الفعلي المعدود في الدرج (RM)" />
+          <button class="primary" onclick="closeDayZReport()">إغلاق اليوم وحفظ التقرير</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>سجل التقارير اليومية (Z-Reports)</h2>
+        <div id="zReportsHistory"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. MENU & ADD-ONS MANAGEMENT (OWNER ONLY) -->
+  <section id="view-menu" class="hidden">
+    <div class="card" style="margin-bottom:14px;">
+      <h2>إدارة الإضافات العامة للأصناف (Global Add-ons)</h2>
+      <p class="muted" style="margin-bottom:10px;">أضف خيارات إضافية (مثل الكومبو أو الصوص أو الإضافات الخاصة) لتظهر للزبون عند اختيار صنف.</p>
+      <div class="grid-3" style="gap:10px; margin-bottom:12px;">
+        <input type="text" id="addonNameInput" placeholder="اسم الإضافة (مثال: Combo Drink & Fries)" />
+        <input type="number" step="0.01" id="addonPriceInput" placeholder="سعر الإضافة بالـ RM (مثال: 6.00)" />
+        <button class="primary" onclick="addGlobalAddon()">+ إضافة خيار إضافي</button>
+      </div>
+      <div id="globalAddonsList"></div>
+    </div>
+
+    <div class="card" style="margin-bottom:14px;">
+      <h2>إضافة صنف جديد (RM)</h2>
+      <div class="grid-3" style="gap:10px;">
+        <input type="text" id="newItemCode" placeholder="رمز الصنف (مثل 201)" />
+        <input type="text" id="newItemName" placeholder="اسم الصنف" />
+        <input type="number" step="0.01" id="newItemPrice" placeholder="السعر بالـ RM" />
+        <input type="text" id="newItemCat" placeholder="القسم (مثل PIZZA / DRINKS)" />
+        <input type="text" id="newItemDesc" placeholder="الوصف أو الخيارات" />
+        <button class="primary" onclick="addMenuItem()">+ إضافة صنف</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>جميع الأصناف (<span id="menuCount">0</span>)</h2>
+      <div id="ownerMenuList"></div>
+    </div>
+  </section>
+
+  <!-- 5. ZYWELL PRINTER, DRAWER & BACKUP (OWNER ONLY) -->
+  <section id="view-settings" class="hidden">
+    <div class="grid-2">
+      <div class="card">
+        <h2>إعدادات طابعة ZYWELL ودرج النقدية</h2>
+        <div style="display:grid; gap:10px; margin-top:8px;">
+          <label class="muted">عنوان IP الطابعة (ZYWELL LAN)</label>
+          <input type="text" id="printerIp" value="192.168.1.50" />
+          <label class="muted">المنفذ (Port)</label>
+          <input type="number" id="printerPort" value="9100" />
+          <label style="display:flex; align-items:center; gap:8px; font-size:13.5px;">
+            <input type="checkbox" id="autoOpenDrawer" checked style="width:auto;" />
+            فتح درج النقدية (RJ11/RJ12) تلقائياً عند الدفع النقدي
+          </label>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="primary" onclick="savePrinterSettings()">حفظ الإعدادات</button>
+            <button onclick="testPrintReceipt()">طباعة تجريبية (80mm)</button>
+            <button class="success" onclick="triggerCashDrawerPulse()">فتح الدرج (RJ11/RJ12)</button>
+          </div>
+          <p class="muted" id="printerLog"></p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>نسخة احتياطية للبيانات (JSON)</h2>
+        <p class="muted" style="margin-bottom:10px;">صدّر نسخة احتياطية كاملة للمنيو والإضافات والطلبات والتقارير والإعدادات لحفظها على جهازك.</p>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+          <button class="primary" onclick="exportBackup()">تنزيل نسخة احتياطية</button>
+          <button onclick="document.getElementById('importFile').click()">استيراد نسخة احتياطية</button>
+          <input type="file" id="importFile" accept=".json" class="hidden" onchange="importBackup(event)" />
+        </div>
+        <button class="danger" onclick="resetAllData()">تصفير النظام بالكامل</button>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<!-- ADD-ON PICKER MODAL -->
+<div id="addonModal" class="modal-backdrop hidden">
+  <div class="modal-card">
+    <h3 id="addonModalTitle">تخصيص الصنف</h3>
+    <p class="muted" id="addonModalDesc" style="margin-bottom:10px;"></p>
+
+    <div id="addonOptionsContainer"></div>
+
+    <div style="margin-top:10px;">
+      <label class="muted">ملاحظة خاصة بالصنف (اختياري)</label>
+      <input type="text" id="itemCustomNote" placeholder="مثال: بدون صوص، زيادة جبن..." />
+    </div>
+
+    <div class="stat-row" style="margin-top:12px;">
+      <strong>سعر الوحدة مع الإضافات</strong>
+      <strong class="price" id="modalUnitPrice">RM 0.00</strong>
+    </div>
+
+    <div style="display:flex; gap:8px; margin-top:14px;">
+      <button class="primary" style="flex:1;" onclick="confirmAddItemWithAddons()">إضافة للسلة</button>
+      <button onclick="closeAddonModal()">إلغاء</button>
     </div>
   </div>
+</div>
 
-  <script>
-    const firebaseConfig = {
-      apiKey: "YOUR_API_KEY",
-      authDomain: "mexitalia-pos.firebaseapp.com",
-      databaseURL: "https://mexitalia-pos-default-rtdb.firebaseio.com",
-      projectId: "mexitalia-pos",
-      storageBucket: "mexitalia-pos.appspot.com",
-      messagingSenderId: "YOUR_SENDER_ID",
-      appId: "YOUR_APP_ID"
-    };
+<!-- 80mm RECEIPT TEMPLATE -->
+<div id="receiptPrint" style="display:none;">
+  <div style="text-align:center; font-weight:bold; font-size:15px;">MEXITALIA</div>
+  <div style="text-align:center; font-size:11px;">80mm Thermal Receipt • No Tax</div>
+  <hr />
+  <div id="receiptBody"></div>
+  <hr />
+  <div style="text-align:center; font-size:11px;">Thank you • RM</div>
+</div>
 
-    firebase.initializeApp(firebaseConfig);
-    const database = firebase.database();
+<script>
+  const STORAGE_KEY = "mexitalia_complete_pos_v2";
 
-    const menuItems = [
-      { id: 1, name: "ناتشوز مكسيكي بالجبن", price: 14.00 },
-      { id: 2, name: "تاكو لحم مكسيكي", price: 18.00 },
-      { id: 3, name: "بيتزا مارغريتا إيطالية", price: 22.00 }
-    ];
+  function uid(prefix = "id") {
+    return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+  }
 
-    let currentOrder = [];
+  const DEFAULT_ADDONS = [
+    { id: "addon_combo", name: "Combo (Drink & Fries)", price: 6.00 },
+    { id: "addon_choc", name: "Topping: Chocolate", price: 5.00 },
+    { id: "addon_pistachio", name: "Topping: Pistachio", price: 6.00 },
+    { id: "addon_caramel", name: "Topping: Caramel", price: 5.00 },
+    { id: "addon_strawberry", name: "Topping: Strawberry", price: 5.00 },
+    { id: "addon_cheese", name: "Extra Cheese", price: 5.00 }
+  ];
 
-    function renderMenu() {
-      const container = document.getElementById("menuContainer");
-      container.innerHTML = "";
+  const FULL_MENU = [
+    // 1. SOUP
+    { id: "201", name: "Mushroom Soup", price: 18.00, category: "SOUP", available: true, desc: "Home made creamy mushroom soup served with garlic bread" },
+    { id: "202", name: "Lamb Soup", price: 22.00, category: "SOUP", available: true, desc: "Tender lamb pieces slow-cooked with tomatoes, onions, and traditional Arabic spices" },
+    // 2. SALADS
+    { id: "301", name: "Mexican Salad", price: 21.00, category: "SALADS", available: true, desc: "Mixed green with red, green, yellow capsicums dressed with olive oil and balsamic vinegar" },
+    { id: "302", name: "Fattoush Salad", price: 22.00, category: "SALADS", available: true, desc: "Fresh Levantine salad with crisp romaine lettuce, cucumbers, tomatoes, radishes, mint, and toasted Arabic bread" },
+    { id: "303", name: "Caesar Salad", price: 22.00, category: "SALADS", available: true, desc: "Classic Caesar salad with romaine lettuce, cherry tomato, aged Parmesan cheese, and homemade croutons" },
+    // 3. SNACKS
+    { id: "501", name: "French Fries", price: 12.00, category: "SNACKS", available: true, desc: "Fries" },
+    { id: "502", name: "Peri Peri Fries", price: 14.00, category: "SNACKS", available: true, desc: "Fries cooked with homemade chili sauce" },
+    { id: "503", name: "Cheesy Fries", price: 22.00, category: "SNACKS", available: true, desc: "Fries topped with homemade cheese sauce" },
+    { id: "504", name: "Cheesy Beef Fries", price: 26.00, category: "SNACKS", available: true, desc: "Fries topped with homemade cheese sauce and beef" },
+    { id: "505", name: "Chicken Wings (5 PCS)", price: 18.00, category: "SNACKS", available: true, desc: "Chicken wings served with homemade sauce" },
+    { id: "1602", name: "Chicken Nuggets", price: 12.00, category: "SNACKS", available: true, desc: "Other snacks" },
+    { id: "1601", name: "Chicken Popcorn", price: 12.00, category: "SNACKS", available: true, desc: "Other snacks" },
+    { id: "506", name: "Calamari", price: 38.00, category: "SNACKS", available: true, desc: "Deep fried calamari rings served with tartar sauce - Good for 2 pax" },
+    { id: "507", name: "Nachos Classic", price: 26.00, category: "SNACKS", available: true, desc: "Corn chips topped with mix cheese, black olive, jalapeños, guacamole and sour cream" },
+    { id: "508", name: "Nachos Beef", price: 39.00, category: "SNACKS", available: true, desc: "Corn chips topped with mix cheese, black olive, jalapeños, guacamole and sour cream" },
+    { id: "509", name: "Nachos Chicken", price: 34.00, category: "SNACKS", available: true, desc: "Corn chips topped with mix cheese, black olive, jalapeños, guacamole and sour cream" },
+    { id: "510", name: "Nachos Cheese", price: 35.00, category: "SNACKS", available: true, desc: "Corn chips topped with mix cheese, black olive, jalapeños, guacamole and sour cream" },
+    // 4. ANTIPASTI
+    { id: "401", name: "Jalapeno Poppers", price: 22.00, category: "ANTIPASTI", available: true, desc: "Fried stuffed jalapeno with cream cheese" },
+    { id: "402", name: "Garlic Prawn", price: 34.00, category: "ANTIPASTI", available: true, desc: "Wild sea prawn cooked in olive oil, garlic, homemade chili powder and cilantro (6pcs big size)" },
+    { id: "403", name: "Mussels in Cilantro", price: 28.00, category: "ANTIPASTI", available: true, desc: "Mussels cooked in olive oil, garlic and cilantro" },
+    { id: "404", name: "Garlic Mushroom", price: 22.00, category: "ANTIPASTI", available: true, desc: "Quartered button mushroom cooked in olive oil, garlic and cilantro" },
+    { id: "405", name: "Bruschetta Pomodoro", price: 14.00, category: "ANTIPASTI", available: true, desc: "Ovened bread topped with olive oil, tomatoes and mushrooms" },
+    { id: "406", name: "Bruschetta Funghi", price: 20.00, category: "ANTIPASTI", available: true, desc: "Garlic onion cheese, and button mushroom" },
+    { id: "407", name: "Bruschetta Aglio", price: 16.00, category: "ANTIPASTI", available: true, desc: "Garlic bread Bruschetta with cheese" },
+    { id: "409", name: "Guacamole", price: 16.00, category: "ANTIPASTI", available: true, desc: "Traditional dip made from avocado, onion, chili, lime and cilantro" },
+    // 5. TORTILLAS
+    { id: "701", name: "Quesadillas Chicken", price: 30.00, category: "TORTILLAS", available: true, desc: "Grilled tortilla stuffed with meat, onion, cilantro and cheese" },
+    { id: "702", name: "Quesadillas Beef", price: 36.00, category: "TORTILLAS", available: true, desc: "Grilled tortilla stuffed with meat, onion, cilantro and cheese" },
+    { id: "703", name: "Quesadillas Prawn", price: 34.00, category: "TORTILLAS", available: true, desc: "Grilled tortilla stuffed with meat, onion, cilantro and cheese" },
+    { id: "704", name: "Quesadillas Vegetable", price: 24.00, category: "TORTILLAS", available: true, desc: "Grilled tortilla stuffed with meat, onion, cilantro and cheese" },
+    { id: "705", name: "Quesadillas Cheese", price: 22.00, category: "TORTILLAS", available: true, desc: "Grilled tortilla stuffed with meat, onion, cilantro and cheese" },
+    { id: "706", name: "Burritos Wrap/Bowl Chicken", price: 32.00, category: "TORTILLAS", available: true, desc: "Meat, black bean, corn, olive, rice, avocado and sour cream sauce" },
+    { id: "707", name: "Burritos Wrap/Bowl Beef", price: 36.00, category: "TORTILLAS", available: true, desc: "Meat, black bean, corn, olive, rice, avocado and sour cream sauce" },
+    { id: "708", name: "Burritos Wrap/Bowl Prawn", price: 34.00, category: "TORTILLAS", available: true, desc: "Meat, black bean, corn, olive, rice, avocado and sour cream sauce" },
+    { id: "709", name: "Burritos Wrap/Bowl Vegetable", price: 24.00, category: "TORTILLAS", available: true, desc: "Meat, black bean, corn, olive, rice, avocado and sour cream sauce" },
+    { id: "714", name: "Enchilada Chicken", price: 32.00, category: "TORTILLAS", available: true, desc: "Rolled in flour tortillas with homemade salsa and baked with cheese" },
+    { id: "715", name: "Enchilada Beef", price: 36.00, category: "TORTILLAS", available: true, desc: "Rolled in flour tortillas with homemade salsa and baked with cheese" },
+    { id: "716", name: "Enchilada Prawn", price: 34.00, category: "TORTILLAS", available: true, desc: "Rolled in flour tortillas with homemade salsa and baked with cheese" },
+    { id: "717", name: "Sizzling Fajita Chicken", price: 28.00, category: "TORTILLAS", available: true, desc: "Grilled meat, capsicum, onion, with guacamole and sour cream" },
+    { id: "718", name: "Sizzling Fajita Beef", price: 34.00, category: "TORTILLAS", available: true, desc: "Grilled meat, capsicum, onion, with guacamole and sour cream" },
+    { id: "719", name: "Sizzling Fajita Prawn", price: 32.00, category: "TORTILLAS", available: true, desc: "Grilled meat, capsicum, onion, with guacamole and sour cream" },
+    { id: "720", name: "Sizzling Fajita Vegetable", price: 22.00, category: "TORTILLAS", available: true, desc: "Grilled meat, capsicum, onion, with guacamole and sour cream" },
+    // 6. TACOS
+    { id: "601", name: "Tacos Chicken", price: 28.00, category: "TACOS", available: true, desc: "Soft shell corn tortilla with romaine, red cabbage, onion, guacamole, salsa and cheese" },
+    { id: "602", name: "Tacos Beef", price: 32.00, category: "TACOS", available: true, desc: "Soft shell corn tortilla with romaine, red cabbage, onion, guacamole, salsa and cheese" },
+    { id: "603", name: "Tacos Prawn", price: 34.00, category: "TACOS", available: true, desc: "Soft shell corn tortilla with romaine, red cabbage, onion, guacamole, salsa and cheese" },
+    { id: "604", name: "Tacos Vegetable", price: 22.00, category: "TACOS", available: true, desc: "Soft shell corn tortilla with romaine, red cabbage, onion, guacamole, salsa and cheese" },
+    // 7. PASTA
+    { id: "801", name: "Tagliatelle Alfredo", price: 35.00, category: "PASTA", available: true, desc: "Chicken, mushroom, garlic and cream, parsley and Parmesan cheese" },
+    { id: "802", name: "Tagliatelle Gamberi", price: 38.00, category: "PASTA", available: true, desc: "Prawn, mushroom, garlic and cream, parsley and Parmesan cheese" },
+    { id: "803", name: "Linguine Bolognese", price: 39.00, category: "PASTA", available: true, desc: "Minced beef, tomato sauce, onion, garlic and basil" },
+    { id: "805", name: "Penne Arrabiata", price: 29.00, category: "PASTA", available: true, desc: "Garlic, tomato sauce and basil" },
+    { id: "806", name: "Lasagna", price: 36.00, category: "PASTA", available: true, desc: "Baked layered pasta with beef bolognese and white sauce and cheese" },
+    { id: "807", name: "Spaghetti Aglio Olio", price: 36.00, category: "PASTA", available: true, desc: "Tiger prawn, garlic, spices and olive oil" },
+    { id: "808", name: "Spaghetti Squid Ink", price: 42.00, category: "PASTA", available: true, desc: "Seafood, tomato sauce, garlic, onion and olive oil" },
+    { id: "809", name: "Spaghetti Carbonara", price: 38.00, category: "PASTA", available: true, desc: "Beef bacon, garlic, olive oil, cream and egg yolk" },
+    { id: "810", name: "Ravioli Alla Pomodoro", price: 40.00, category: "PASTA", available: true, desc: "Ricotta, spinach, basil and tomato sauce" },
+    { id: "811", name: "Ravioli Alfunghi", price: 42.00, category: "PASTA", available: true, desc: "Ricotta, spinach, mushroom, garlic and cream" },
+    { id: "812", name: "Al Frutti Di Mare", price: 52.00, category: "PASTA", available: true, desc: "Spaghetti mix seafood, Italian sauce" },
+    // 8. PIZZA WHITE SAUCE
+    { id: "1001", name: "Pizza White Sauce - Quattro Fromaggi", price: 48.00, category: "PIZZA", available: true, desc: "White sauce, mozzarella, gorgonzola, cheddar, Parmesan, rocket" },
+    { id: "1002", name: "Pizza White Sauce - Alfredo", price: 42.00, category: "PIZZA", available: true, desc: "Alfredo sauce, mozzarella, marinated chicken, mushroom, basil" },
+    { id: "1003", name: "Pizza White Sauce - Salmon", price: 55.00, category: "PIZZA", available: true, desc: "White cream, mozzarella, smoked salmon, lemon, onions, basil" },
+    { id: "1004", name: "Pizza White Sauce - Polo", price: 43.00, category: "PIZZA", available: true, desc: "White cream, mozzarella, marinated chicken, basil" },
+    { id: "1005", name: "Pizza White Sauce - Salami", price: 48.00, category: "PIZZA", available: true, desc: "White cream, mozzarella, salami, balsamic sauce, cashew nuts, basil" },
+    // 9. CLASSIC PIZZA
+    { id: "901", name: "Pizza Margarita", price: 36.00, category: "PIZZA", available: true, desc: "Tomato, mozzarella, basil, olive oil" },
+    { id: "902", name: "Pizza Pepperoni", price: 42.00, category: "PIZZA", available: true, desc: "Tomato, mozzarella, pepperoni, onion, basil" },
+    { id: "903", name: "Pizza Olive", price: 44.00, category: "PIZZA", available: true, desc: "Tomato, mozzarella, olive" },
+    { id: "904", name: "Pizza Vegetarian", price: 36.00, category: "PIZZA", available: true, desc: "Tomato, mozzarella, mushroom, eggplant, bell pepper, onion" },
+    { id: "905", name: "Pizza Bolognese", price: 44.00, category: "PIZZA", available: true, desc: "Tomato, mozzarella, meat, basil" },
+    { id: "908", name: "Pizza Tonno", price: 36.00, category: "PIZZA", available: true, desc: "Tomato, mozzarella, tuna, onion, oregano" },
+    { id: "909", name: "Pizza Mexicano", price: 42.00, category: "PIZZA", available: true, desc: "Chili hot sauce, mozzarella, marinated chicken, sweet corn, pepper, basil" },
+    { id: "910", name: "Pizza Salami", price: 42.00, category: "PIZZA", available: true, desc: "Tomato, mozzarella, mushroom, salami, onion, bell pepper" },
+    // 10. GRILLED
+    { id: "1201", name: "Grilled Salmon", price: 55.00, category: "GRILLED", available: true, desc: "Norwegian salmon trout with lemon cream sauce + Free saffron rice" },
+    { id: "1203", name: "Lamb Rack (4 Ribs)", price: 65.00, category: "GRILLED", available: true, desc: "Chargrilled New Zealand Lamb Ribs + Free saffron rice" },
+    { id: "1205", name: "Rib Eye Steak", price: 68.00, category: "GRILLED", available: true, desc: "Premium Australian steak 150g + Free saffron rice" },
+    { id: "1204", name: "Grilled Chicken (1/2 Chicken)", price: 26.00, category: "GRILLED", available: true, desc: "Slow cooked chicken with Italian spices + Free saffron rice" },
+    { id: "1206", name: "Roasted Lamb Shank", price: 55.00, category: "GRILLED", available: true, desc: "New Zealand Lamb Shank with special sauce + Free saffron rice" },
+    // 11. BURGER
+    { id: "1101", name: "Smashed Beef Burger", price: 28.00, category: "BURGER", available: true, desc: "Grilled homemade beef patty, special sauce, tomato, onion, lettuce" },
+    { id: "1102", name: "Ribeye Steak Beef Burger", price: 35.00, category: "BURGER", available: true, desc: "Grilled ribeye beef steak with homemade special sauce" },
+    // 12. RICE
+    { id: "1301", name: "Mandi Lamb / مندي لحمة", price: 29.00, category: "RICE", available: true, desc: "Mandi Lamb" },
+    { id: "1302", name: "Mandi Chicken (1/4 Chicken)", price: 18.00, category: "RICE", available: true, desc: "مندي فراخ ربع" },
+    { id: "1303", name: "Mandi Chicken (1/2 Chicken)", price: 34.00, category: "RICE", available: true, desc: "مندي فراخ نص" },
+    { id: "1304", name: "Kabsa Lamb", price: 29.00, category: "RICE", available: true, desc: "Kabsa Lamb" },
+    { id: "1305", name: "Kabsa Chicken (1/4 Chicken)", price: 18.00, category: "RICE", available: true, desc: "كبسة فراخ ربع" },
+    { id: "1306", name: "Kabsa Chicken (1/2 Chicken)", price: 33.00, category: "RICE", available: true, desc: "كبسة فراخ نص" },
+    // 13. SANDWICH
+    { id: "1401", name: "Shawarma Chicken", price: 14.00, category: "SANDWICH", available: true, desc: "Combo available with drink & fries (+RM 6.00)" },
+    { id: "1402", name: "Lamb Sandwich", price: 18.00, category: "SANDWICH", available: true, desc: "Combo available with drink & fries (+RM 6.00)" },
+    { id: "1403", name: "Premium Beef NZ Sandwich", price: 28.00, category: "SANDWICH", available: true, desc: "Combo available with drink & fries (+RM 6.00)" },
+    { id: "1404", name: "Meat Sandwich", price: 15.00, category: "SANDWICH", available: true, desc: "Combo available with drink & fries (+RM 6.00)" },
+    // 14. ARABIAN APPETIZERS
+    { id: "1501", name: "Stuffed Vine Leaves (Warak Enab) 4 pcs", price: 13.00, category: "ARABIAN APPETIZERS", available: true, desc: "Pickled vegetables, makdous, turnip, cucumber, chili and olives" },
+    { id: "1502", name: "Hummus", price: 11.00, category: "ARABIAN APPETIZERS", available: true, desc: "Chickpeas with tahineh, olive oil and lemon juice" },
+    { id: "1503", name: "Foul Medammas", price: 11.00, category: "ARABIAN APPETIZERS", available: true, desc: "Fava beans, cumin, garlic, lemon and olive oil" },
+    { id: "1504", name: "Falafel", price: 12.00, category: "ARABIAN APPETIZERS", available: true, desc: "Chickpeas and broad bean with tahineh and pickles" },
+    { id: "1505", name: "Sambousek Lahmeh", price: 12.00, category: "ARABIAN APPETIZERS", available: true, desc: "4 pcs flaky dough filled with minced meat and herbs" },
+    { id: "1506", name: "Arabic Appetizers Platter", price: 38.00, category: "ARABIAN APPETIZERS", available: true, desc: "Olives, Hummus, Mutabbal and Arabic salad" },
+    // 15. DESSERT
+    { id: "1701", name: "Classic Kunafa (Cream)", price: 12.00, category: "DESSERT", available: true, desc: "Cream kunafa" },
+    { id: "1702", name: "Classic Kunafa (Cheese)", price: 24.00, category: "DESSERT", available: true, desc: "Cheese kunafa" },
+    { id: "1703", name: "Topping Kunafa (Cream)", price: 17.00, category: "DESSERT", available: true, desc: "Chocolate, Pistachio, Caramel, Strawberry" },
+    { id: "1704", name: "Topping Kunafa (Cheese)", price: 29.00, category: "DESSERT", available: true, desc: "Chocolate, Pistachio, Caramel, Strawberry" },
+    { id: "1705", name: "Special Damas Kunafa (Cream)", price: 22.00, category: "DESSERT", available: true, desc: "Special Damas" },
+    { id: "1706", name: "Special Damas Kunafa (Cheese)", price: 34.00, category: "DESSERT", available: true, desc: "Special Damas" },
+    { id: "1707", name: "Baklawa (5pcs)", price: 15.00, category: "DESSERT", available: true, desc: "5 pieces baklawa" },
+    { id: "1708", name: "Cream Caramel", price: 8.00, category: "DESSERT", available: true, desc: "Cream caramel" },
+    // 16. DRINKS
+    { id: "1801", name: "Arabic Tea Mint Cup", price: 5.00, category: "DRINKS", available: true, desc: "Cup" },
+    { id: "1802", name: "Arabic Tea Mint Pot", price: 16.00, category: "DRINKS", available: true, desc: "Pot" },
+    { id: "1803", name: "Turkish Coffee", price: 7.00, category: "DRINKS", available: true, desc: "Coffee" },
+    { id: "1804", name: "Adani Tea Cup", price: 6.00, category: "DRINKS", available: true, desc: "Cup" },
+    { id: "1805", name: "Adani Tea Pot", price: 18.00, category: "DRINKS", available: true, desc: "Pot" },
+    { id: "1806", name: "Hot Milo", price: 6.00, category: "DRINKS", available: true, desc: "Hot drink" },
+    { id: "1807", name: "Espresso", price: 8.00, category: "DRINKS", available: true, desc: "Coffee" },
+    { id: "1808", name: "Americano", price: 9.00, category: "DRINKS", available: true, desc: "Coffee" },
+    { id: "1809", name: "Cappuccino", price: 12.00, category: "DRINKS", available: true, desc: "Coffee" },
+    { id: "1810", name: "Latte Macchiato", price: 12.00, category: "DRINKS", available: true, desc: "Coffee" },
+    { id: "1811", name: "Hot Chocolate", price: 9.00, category: "DRINKS", available: true, desc: "Hot drink" },
+    { id: "1812", name: "Mineral Water Local", price: 4.00, category: "DRINKS", available: true, desc: "Mineral water" },
+    { id: "1813", name: "Fresh Juice - Watermelon / Orange / Apple / Pineapple", price: 10.00, category: "DRINKS", available: true, desc: "No water added" },
+    { id: "1814", name: "Fresh Juice - Mango", price: 11.00, category: "DRINKS", available: true, desc: "No water added" },
+    { id: "1815", name: "Fresh Juice - Avocado", price: 18.00, category: "DRINKS", available: true, desc: "No water added" },
+    { id: "1816", name: "Barbican Malt Drink", price: 8.00, category: "DRINKS", available: true, desc: "Apple, Peach, Raspberry, Strawberry-Pineapple, Pomegranate-Lemon" },
+    { id: "1817", name: "Milkshake", price: 16.00, category: "DRINKS", available: true, desc: "Vanilla, Chocolate, Strawberry, Mango, Date Honey" },
+    { id: "1818", name: "Mojito / Mocktail", price: 15.00, category: "DRINKS", available: true, desc: "Mint Classic, Mango, Blue Ocean, Strawberry, Green Apple, Grapefruit, Orange, Watermelon, Blueberry" }
+  ];
 
-      menuItems.forEach((item) => {
-        const card = document.createElement("div");
-        card.className = "menu-item";
-        card.innerHTML = `
-          <div class="item-info">
-            <h4>${item.name}</h4>
-            <span class="item-price">RM ${item.price.toFixed(2)}</span>
+  const defaultState = {
+    role: "guest", // guest | cashier | owner
+    pins: { owner: null, cashier: "0000" },
+    printer: { ip: "192.168.1.50", port: 9100, autoOpenDrawer: true },
+    addons: DEFAULT_ADDONS,
+    menu: FULL_MENU,
+    tables: Array.from({ length: 10 }, (_, i) => ({
+      id: i + 1,
+      name: `طاولة ${i + 1}`,
+      status: "free",
+      sessionId: uid(`sess_t${i + 1}`)
+    })),
+    orders: [],
+    day: {
+      isOpen: false,
+      openedAt: null,
+      cashFloat: 0,
+      currentCashSales: 0,
+      currentCardSales: 0,
+      cashDrops: [],
+      zReports: []
+    }
+  };
+
+  let state = loadState();
+  let cart = []; // { cartItemId, id, name, basePrice, addons: [{id, name, price}], unitPrice, note, qty }
+  let selectedCategory = "ALL";
+  let selectedTableId = 1;
+  let pinTargetRole = "owner";
+  let setupPinVal = "";
+  let confirmPinVal = "";
+  let loginPinVal = "";
+
+  // Modal state
+  let activeModalItem = null;
+  let selectedModalAddonIds = new Set();
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return structuredClone(defaultState);
+      const parsed = JSON.parse(raw);
+      return {
+        ...structuredClone(defaultState),
+        ...parsed,
+        addons: Array.isArray(parsed.addons) ? parsed.addons : structuredClone(DEFAULT_ADDONS),
+        menu: Array.isArray(parsed.menu) && parsed.menu.length
+          ? parsed.menu.map(m => ({ available: true, ...m }))
+          : structuredClone(FULL_MENU)
+      };
+    } catch {
+      return structuredClone(defaultState);
+    }
+  }
+
+  function saveState() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }
+
+  function fmtRM(v) {
+    return `RM ${Number(v || 0).toFixed(2)}`;
+  }
+
+  function statusLabel(st) {
+    if (st === "new") return "جديد";
+    if (st === "preparing") return "قيد التحضير";
+    if (st === "ready") return "جاهز";
+    if (st === "completed") return "مكتمل";
+    return st;
+  }
+
+  /* ---------------- PIN SETUP & LOGIN ---------------- */
+  function openPinScreen(targetRole) {
+    pinTargetRole = targetRole;
+    setupPinVal = "";
+    confirmPinVal = "";
+    loginPinVal = "";
+    document.getElementById("setupErr").textContent = "";
+    document.getElementById("loginErr").textContent = "";
+
+    const existing = targetRole === "owner" ? state.pins.owner : state.pins.cashier;
+    if (!existing) {
+      openSetupMode();
+    } else {
+      document.getElementById("setupBlock").classList.add("hidden");
+      document.getElementById("loginBlock").classList.remove("hidden");
+      document.getElementById("pinTitle").textContent =
+        targetRole === "owner" ? "دخول المالك (Owner PIN)" : "دخول الكاشير (Cashier PIN)";
+      document.getElementById("pinDesc").textContent =
+        targetRole === "cashier" ? "أدخل رمز الكاشير (الافتراضي 0000)" : "أدخل رمز المالك من 4 أرقام";
+    }
+    document.getElementById("pinSection").classList.remove("hidden");
+    renderPinUI();
+  }
+
+  function openSetupMode() {
+    setupPinVal = "";
+    confirmPinVal = "";
+    document.getElementById("setupErr").textContent = "";
+    document.getElementById("loginBlock").classList.add("hidden");
+    document.getElementById("setupBlock").classList.remove("hidden");
+    document.getElementById("pinTitle").textContent =
+      pinTargetRole === "owner" ? "تعيين رمز PIN للمالك" : "تعيين رمز PIN للكاشير";
+    document.getElementById("pinDesc").textContent =
+      "أدخل 4 أرقام في الأعلى ونفس الـ 4 أرقام في الأسفل ثم اضغط ✓ Save";
+    renderPinUI();
+  }
+
+  function closePinScreen() {
+    document.getElementById("pinSection").classList.add("hidden");
+  }
+
+  function buildKeypad(id, onDigit, onClear, onBack) {
+    const el = document.getElementById(id);
+    el.innerHTML = "";
+    ["1","2","3","4","5","6","7","8","9"].forEach(d => {
+      const b = document.createElement("button");
+      b.textContent = d;
+      b.onclick = () => onDigit(d);
+      el.appendChild(b);
+    });
+    const clr = document.createElement("button");
+    clr.textContent = "Clear";
+    clr.onclick = onClear;
+    el.appendChild(clr);
+
+    const z = document.createElement("button");
+    z.textContent = "0";
+    z.onclick = () => onDigit("0");
+    el.appendChild(z);
+
+    const bk = document.createElement("button");
+    bk.textContent = "⌫";
+    bk.onclick = onBack;
+    el.appendChild(bk);
+  }
+
+  function renderDots(id, val) {
+    const el = document.getElementById(id);
+    el.innerHTML = "";
+    for (let i = 0; i < 4; i++) {
+      const d = document.createElement("div");
+      d.className = "dot" + (i < val.length ? " filled" : "");
+      el.appendChild(d);
+    }
+  }
+
+  function renderPinUI() {
+    renderDots("setupDots", setupPinVal);
+    renderDots("confirmDots", confirmPinVal);
+    renderDots("loginDots", loginPinVal);
+
+    buildKeypad(
+      "setupKeypad",
+      d => { if (setupPinVal.length < 4) { setupPinVal += d; renderPinUI(); } },
+      () => { setupPinVal = ""; renderPinUI(); },
+      () => { setupPinVal = setupPinVal.slice(0, -1); renderPinUI(); }
+    );
+    buildKeypad(
+      "confirmKeypad",
+      d => { if (confirmPinVal.length < 4) { confirmPinVal += d; renderPinUI(); } },
+      () => { confirmPinVal = ""; renderPinUI(); },
+      () => { confirmPinVal = confirmPinVal.slice(0, -1); renderPinUI(); }
+    );
+    buildKeypad(
+      "loginKeypad",
+      d => {
+        if (loginPinVal.length < 4) {
+          loginPinVal += d;
+          renderPinUI();
+          if (loginPinVal.length === 4) verifyPin();
+        }
+      },
+      () => { loginPinVal = ""; renderPinUI(); },
+      () => { loginPinVal = loginPinVal.slice(0, -1); renderPinUI(); }
+    );
+  }
+
+  function saveNewPin() {
+    const err = document.getElementById("setupErr");
+    if (setupPinVal.length !== 4 || confirmPinVal.length !== 4) {
+      err.textContent = "يرجى إدخال 4 أرقام في الخانتين.";
+      return;
+    }
+    if (setupPinVal !== confirmPinVal) {
+      err.textContent = "Wrong PIN. Try again. الرمزان غير متطابقين.";
+      return;
+    }
+    if (pinTargetRole === "owner") state.pins.owner = setupPinVal;
+    else state.pins.cashier = setupPinVal;
+
+    state.role = pinTargetRole;
+    saveState();
+    err.textContent = "";
+    closePinScreen();
+    switchTab(pinTargetRole === "owner" ? "cash" : "tables");
+    renderAll();
+  }
+
+  function verifyPin() {
+    const err = document.getElementById("loginErr");
+    const expected = pinTargetRole === "owner" ? state.pins.owner : state.pins.cashier;
+    if (loginPinVal !== expected) {
+      err.textContent = "Wrong PIN. Try again.";
+      loginPinVal = "";
+      renderPinUI();
+      return;
+    }
+    state.role = pinTargetRole;
+    saveState();
+    err.textContent = "";
+    closePinScreen();
+    switchTab(pinTargetRole === "owner" ? "cash" : "tables");
+    renderAll();
+  }
+
+  function logoutRole() {
+    state.role = "guest";
+    saveState();
+    switchTab("qr");
+    renderAll();
+  }
+
+  /* ---------------- NAVIGATION & ROLE PERMISSIONS ---------------- */
+  function switchTab(name) {
+    ["qr", "tables", "cash", "menu", "settings"].forEach(t => {
+      document.getElementById("view-" + t).classList.toggle("hidden", t !== name);
+      document.getElementById("tab-" + t).classList.toggle("active", t === name);
+    });
+    renderAll();
+  }
+
+  function applyRolePermissions() {
+    const isOwner = state.role === "owner";
+    const isStaff = state.role === "owner" || state.role === "cashier";
+
+    document.getElementById("tab-tables").classList.toggle("hidden", !isStaff);
+    document.getElementById("tab-cash").classList.toggle("hidden", !isOwner);
+    document.getElementById("tab-menu").classList.toggle("hidden", !isOwner);
+    document.getElementById("tab-settings").classList.toggle("hidden", !isOwner);
+    document.getElementById("logoutBtn").classList.toggle("hidden", state.role === "guest");
+
+    const badge = document.getElementById("roleBadge");
+    if (isOwner) {
+      badge.textContent = "المالك (صلاحية كاملة)";
+      badge.className = "badge free";
+    } else if (state.role === "cashier") {
+      badge.textContent = "الكاشير (طلبات وطاولات فقط)";
+      badge.className = "badge busy";
+    } else {
+      badge.textContent = "منيو QR للزبون";
+      badge.className = "badge done";
+    }
+  }
+
+  /* ---------------- QR MENU, ADD-ONS & SESSION ISOLATION ---------------- */
+  function renderQrMenu() {
+    const sel = document.getElementById("qrTableSelect");
+    const prev = sel.value;
+    sel.innerHTML = `<option value="takeaway">سفري (Takeaway)</option>` +
+      state.tables.map(t => `<option value="${t.id}">${t.name}</option>`).join("");
+    if (prev) sel.value = prev;
+
+    const cats = ["ALL", ...new Set(state.menu.map(m => m.category))];
+    document.getElementById("qrCategoryPills").innerHTML = cats.map(c => `
+      <button class="${selectedCategory === c ? 'active' : ''}" onclick="selectCategory('${c}')">
+        ${c === "ALL" ? "الكل" : c}
+      </button>
+    `).join("");
+
+    const q = (document.getElementById("qrSearchInput").value || "").toLowerCase().trim();
+    const filtered = state.menu.filter(m => {
+      const catMatch = selectedCategory === "ALL" || m.category === selectedCategory;
+      const qMatch = !q || m.name.toLowerCase().includes(q) || m.id.toLowerCase().includes(q) || (m.desc || "").toLowerCase().includes(q);
+      return catMatch && qMatch;
+    });
+
+    document.getElementById("qrMenuGrid").innerHTML = filtered.map(item => {
+      const isAvail = item.available !== false;
+      return `
+        <div class="card" style="${!isAvail ? 'opacity:0.65;' : ''}">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="muted">#${item.id} • ${item.category}</span>
+            ${!isAvail ? `<span class="badge out">غير متوفر</span>` : ""}
           </div>
-          <button class="add-btn" onclick="addToOrder(${item.id})">+ أضف</button>
-        `;
-        container.appendChild(card);
-      });
-    }
-
-    function addToOrder(id) {
-      const selectedItem = menuItems.find((item) => item.id === id);
-      if (!selectedItem) return;
-
-      currentOrder.push(selectedItem);
-      renderCart();
-      alert(`تم إضافة: ${selectedItem.name}`);
-    }
-
-    function renderCart() {
-      const summaryEl = document.getElementById("cartSummary");
-      const total = currentOrder.reduce((sum, item) => sum + item.price, 0);
-      summaryEl.innerHTML = `
-        العناصر: <strong>${currentOrder.length}</strong> | الإجمالي: <strong>RM ${total.toFixed(2)}</strong>
+          <h3 style="margin-top:4px;">${item.name}</h3>
+          <p class="muted" style="margin-bottom:10px;">${item.desc || ""}</p>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+            <span class="price">${fmtRM(item.price)}</span>
+            <div style="display:flex; gap:5px;">
+              <button ${!isAvail ? "disabled" : ""} onclick="openAddonModal('${item.id}')">+ إضافات</button>
+              <button class="primary" ${!isAvail ? "disabled" : ""} onclick="quickAddToCart('${item.id}')">+ إضافة</button>
+            </div>
+          </div>
+        </div>
       `;
+    }).join("");
+
+    renderCart();
+    renderCustomerTracker();
+  }
+
+  function selectCategory(cat) {
+    selectedCategory = cat;
+    renderQrMenu();
+  }
+
+  function openAddonModal(itemId) {
+    const item = state.menu.find(m => m.id === itemId);
+    if (!item || item.available === false) return;
+    activeModalItem = item;
+    selectedModalAddonIds = new Set();
+
+    document.getElementById("addonModalTitle").textContent = `${item.name} (${fmtRM(item.price)})`;
+    document.getElementById("addonModalDesc").textContent = item.desc || "اختر الإضافات المطلوبة لهذا الصنف:";
+    document.getElementById("itemCustomNote").value = "";
+
+    renderAddonOptions();
+    document.getElementById("addonModal").classList.remove("hidden");
+  }
+
+  function renderAddonOptions() {
+    const container = document.getElementById("addonOptionsContainer");
+    if (!state.addons.length) {
+      container.innerHTML = `<p class="muted">لا توجد إضافات معرّفة حالياً. يمكنك إضافتها من تبويب "إدارة المنيو والإضافات".</p>`;
+    } else {
+      container.innerHTML = state.addons.map(a => {
+        const checked = selectedModalAddonIds.has(a.id);
+        return `
+          <div class="addon-option" onclick="toggleModalAddon('${a.id}')">
+            <label style="display:flex; align-items:center; gap:8px; cursor:pointer; margin:0;">
+              <input type="checkbox" ${checked ? "checked" : ""} style="width:auto;" onclick="event.stopPropagation(); toggleModalAddon('${a.id}')" />
+              <span>${a.name}</span>
+            </label>
+            <strong class="price">+${fmtRM(a.price)}</strong>
+          </div>
+        `;
+      }).join("");
     }
+    updateModalUnitPrice();
+  }
 
-    function submitOrder() {
-      if (currentOrder.length === 0) {
-        alert("السلة فارغة!");
-        return;
-      }
+  function toggleModalAddon(addonId) {
+    if (selectedModalAddonIds.has(addonId)) selectedModalAddonIds.delete(addonId);
+    else selectedModalAddonIds.add(addonId);
+    renderAddonOptions();
+  }
 
-      const total = currentOrder.reduce((sum, item) => sum + item.price, 0);
-      const newOrderRef = database.ref("orders").push();
+  function updateModalUnitPrice() {
+    if (!activeModalItem) return;
+    const addonsSum = state.addons
+      .filter(a => selectedModalAddonIds.has(a.id))
+      .reduce((s, a) => s + Number(a.price || 0), 0);
+    document.getElementById("modalUnitPrice").textContent = fmtRM(Number(activeModalItem.price) + addonsSum);
+  }
 
-      newOrderRef.set({
-        items: currentOrder,
-        total: total,
-        timestamp: Date.now(),
-        status: "جديدة"
-      })
-      .then(() => {
-        currentOrder = [];
-        renderCart();
-        alert("تم إرسال الطلب بنجاح وتم تفريغ السلة!");
-      })
-      .catch((error) => {
-        console.error(error);
-        alert("حدث خطأ أثناء إرسال الطلب");
+  function confirmAddItemWithAddons() {
+    if (!activeModalItem) return;
+    const chosenAddons = state.addons
+      .filter(a => selectedModalAddonIds.has(a.id))
+      .map(a => ({ id: a.id, name: a.name, price: Number(a.price || 0) }));
+    const note = document.getElementById("itemCustomNote").value.trim();
+    const unitPrice = Number(activeModalItem.price) + chosenAddons.reduce((s, a) => s + a.price, 0);
+
+    pushToCart(activeModalItem, chosenAddons, unitPrice, note);
+    closeAddonModal();
+  }
+
+  function closeAddonModal() {
+    activeModalItem = null;
+    selectedModalAddonIds.clear();
+    document.getElementById("addonModal").classList.add("hidden");
+  }
+
+  function quickAddToCart(itemId) {
+    const item = state.menu.find(m => m.id === itemId);
+    if (!item || item.available === false) return;
+    pushToCart(item, [], Number(item.price), "");
+  }
+
+  function pushToCart(item, chosenAddons, unitPrice, note) {
+    const addonKey = chosenAddons.map(a => a.id).sort().join(",");
+    const existing = cart.find(
+      c => c.id === item.id && (c.addonKey || "") === addonKey && (c.note || "") === note
+    );
+    if (existing) {
+      existing.qty += 1;
+    } else {
+      cart.push({
+        cartItemId: uid("ci"),
+        id: item.id,
+        name: item.name,
+        basePrice: Number(item.price),
+        addons: chosenAddons,
+        addonKey,
+        unitPrice,
+        note,
+        qty: 1
       });
     }
-
-    renderMenu();
     renderCart();
-  </script>
-</body>
-</html>
+  }
+
+  function renderCart() {
+    const el = document.getElementById("cartList");
+    if (!cart.length) {
+      el.innerHTML = `<span class="muted">السلة فارغة</span>`;
+      document.getElementById("cartTotal").textContent = fmtRM(0);
+      return;
+    }
+    const total = cart.reduce((s, i) => s + i.unitPrice * i.qty, 0);
+    el.innerHTML = cart.map((c, idx) => `
+      <div class="row-item">
+        <div style="flex:1; min-width:170px;">
+          <strong>${c.name}</strong> <span class="price">(${fmtRM(c.unitPrice * c.qty)})</span>
+          ${c.addons && c.addons.length ? `<div class="muted">+ ${c.addons.map(a => `${a.name} (+${fmtRM(a.price)})`).join("، ")}</div>` : ""}
+          ${c.note ? `<div class="muted">ملاحظة: ${c.note}</div>` : ""}
+        </div>
+        <div class="qty-box">
+          <button onclick="changeCartQty(${idx}, -1)">-</button>
+          <strong>${c.qty}</strong>
+          <button onclick="changeCartQty(${idx}, 1)">+</button>
+          <button class="danger" onclick="removeCart(${idx})">×</button>
+        </div>
+      </div>
+    `).join("");
+    document.getElementById("cartTotal").textContent = fmtRM(total);
+  }
+
+  function changeCartQty(idx, delta) {
+    if (!cart[idx]) return;
+    cart[idx].qty += delta;
+    if (cart[idx].qty <= 0) cart.splice(idx, 1);
+    renderCart();
+  }
+
+  function removeCart(idx) {
+    cart.splice(idx, 1);
+    renderCart();
+  }
+
+  function submitCustomerOrder() {
+    if (!cart.length) return alert("اختر أصنافاً أولاً.");
+    const val = document.getElementById("qrTableSelect").value;
+    const orderNote = document.getElementById("orderNoteInput").value.trim();
+    let tableId = "takeaway";
+    let sessionId = "takeaway_active";
+
+    if (val !== "takeaway") {
+      tableId = Number(val);
+      const tbl = state.tables.find(t => t.id === tableId);
+      if (tbl) {
+        if (tbl.status === "free") {
+          tbl.status = "busy";
+          tbl.sessionId = uid(`sess_t${tableId}`);
+        }
+        sessionId = tbl.sessionId;
+      }
+    }
+
+    const total = cart.reduce((s, i) => s + i.unitPrice * i.qty, 0);
+    state.orders.unshift({
+      id: "ORD-" + Math.floor(1000 + Math.random() * 9000),
+      tableId,
+      sessionId,
+      items: structuredClone(cart),
+      note: orderNote,
+      total,
+      status: "new", // new | preparing | ready | completed
+      paid: false,
+      paymentMethod: null,
+      createdAt: new Date().toLocaleTimeString()
+    });
+
+    cart = [];
+    document.getElementById("orderNoteInput").value = "";
+    saveState();
+    renderAll();
+    alert("تم إرسال الطلب بنجاح.");
+  }
+
+  function renderCustomerTracker() {
+    const val = document.getElementById("qrTableSelect").value;
+    const el = document.getElementById("customerTrackerList");
+
+    let activeOrders = [];
+    if (val === "takeaway") {
+      activeOrders = state.orders.filter(o => o.tableId === "takeaway" && o.status !== "completed");
+    } else {
+      const tbl = state.tables.find(t => t.id === Number(val));
+      if (tbl && tbl.status === "busy") {
+        activeOrders = state.orders.filter(
+          o => o.tableId === tbl.id && o.sessionId === tbl.sessionId && o.status !== "completed"
+        );
+      }
+    }
+
+    if (!activeOrders.length) {
+      el.innerHTML = `<p class="muted">لا توجد طلبات نشطة حالياً لهذه الطاولة.</p>`;
+      return;
+    }
+
+    el.innerHTML = activeOrders.map(o => `
+      <div class="card" style="margin-bottom:8px; background:var(--card-2);">
+        <div style="display:flex; justify-content:space-between;">
+          <strong>#${o.id}</strong>
+          <span class="badge busy">${statusLabel(o.status)}</span>
+        </div>
+        <div class="muted" style="margin:5px 0;">
+          ${o.items.map(i => {
+            const addTxt = i.addons && i.addons.length ? ` [${i.addons.map(a => a.name).join(", ")}]` : "";
+            return `${i.qty}x ${i.name}${addTxt}`;
+          }).join(" • ")}
+        </div>
+        ${o.note ? `<div class="muted">ملاحظة: ${o.note}</div>` : ""}
+        <div class="price" style="margin-top:4px;">${fmtRM(o.total)}</div>
+      </div>
+    `).join("");
+  }
+
+  /* ---------------- TABLES & CASHIER POS ---------------- */
+  function addTable() {
+    if (state.role !== "owner" && state.role !== "cashier") return;
+    const nextId = state.tables.length ? Math.max(...state.tables.map(t => t.id)) + 1 : 1;
+    state.tables.push({
+      id: nextId,
+      name: `طاولة ${nextId}`,
+      status: "free",
+      sessionId: uid(`sess_t${nextId}`)
+    });
+    saveState();
+    renderTablesAndPos();
+  }
+
+  function renderTablesAndPos() {
+    document.getElementById("tablesGrid").innerHTML = state.tables.map(t => {
+      const count = state.orders.filter(
+        o => o.tableId === t.id && o.sessionId === t.sessionId && o.status !== "completed"
+      ).length;
+      return `
+        <div class="card table-card ${selectedTableId === t.id ? 'selected' : ''}" onclick="selectTable(${t.id})">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong>${t.name}</strong>
+            <span class="badge ${t.status === 'free' ? 'free' : 'busy'}">${t.status === 'free' ? 'متاحة' : 'مشغولة'}</span>
+          </div>
+          <p class="muted" style="margin-top:8px;">طلبات الجلسة: ${count}</p>
+        </div>
+      `;
+    }).join("");
+
+    const tbl = state.tables.find(t => t.id === selectedTableId) || state.tables[0];
+    if (!tbl) return;
+    document.getElementById("selectedTableTitle").textContent = `${tbl.name} — الطلبات النشطة`;
+
+    const orders = state.orders.filter(
+      o => o.tableId === tbl.id && o.sessionId === tbl.sessionId && o.status !== "completed"
+    );
+
+    const el = document.getElementById("posTableOrders");
+    if (!orders.length) {
+      el.innerHTML = `<p class="muted">لا توجد طلبات نشطة على هذه الطاولة.</p>` +
+        (tbl.status === "busy" ? `<button class="success" style="margin-top:10px;" onclick="releaseTable(${tbl.id})">تحرير الطاولة</button>` : "");
+      return;
+    }
+
+    el.innerHTML = orders.map(o => `
+      <div class="card" style="margin-bottom:10px; background:var(--card-2);">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
+          <strong>#${o.id} • <span class="badge busy">${statusLabel(o.status)}</span></strong>
+          <span>${o.paid ? "مدفوع (" + o.paymentMethod + ")" : "غير مدفوع"}</span>
+        </div>
+        <div style="margin:8px 0; font-size:13px;">
+          ${o.items.map(i => {
+            const addTxt = i.addons && i.addons.length ? `<br/><span class="muted">&nbsp;&nbsp;+ ${i.addons.map(a => `${a.name} (+${fmtRM(a.price)})`).join("، ")}</span>` : "";
+            const noteTxt = i.note ? `<br/><span class="muted">&nbsp;&nbsp;ملاحظة: ${i.note}</span>` : "";
+            return `<div><strong>${i.qty}x ${i.name}</strong> (${fmtRM(i.unitPrice * i.qty)})${addTxt}${noteTxt}</div>`;
+          }).join("")}
+          ${o.note ? `<div class="muted" style="margin-top:4px;">ملاحظة الطلب: ${o.note}</div>` : ""}
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
+          <button onclick="setOrderStatus('${o.id}', 'new')">جديد</button>
+          <button onclick="setOrderStatus('${o.id}', 'preparing')">قيد التحضير</button>
+          <button class="info" onclick="setOrderStatus('${o.id}', 'ready')">جاهز</button>
+          ${!o.paid ? `<button class="danger" onclick="cancelOrder('${o.id}')">إلغاء الطلب</button>` : ""}
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; border-top:1px solid var(--border); padding-top:8px;">
+          <strong class="price">${fmtRM(o.total)}</strong>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            ${!o.paid ? `<button class="success" onclick="payOrder('${o.id}', 'CASH')">دفع كاش</button>` : ""}
+            ${!o.paid ? `<button onclick="payOrder('${o.id}', 'CARD')">دفع شبكة</button>` : ""}
+            <button onclick="printOrderReceipt('${o.id}')">طباعة 80mm</button>
+            <button class="primary" onclick="completeAndRelease('${o.id}')">إتمام وتحرير الطاولة</button>
+          </div>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  function selectTable(id) {
+    selectedTableId = id;
+    renderTablesAndPos();
+  }
+
+  function setOrderStatus(orderId, nextStatus) {
+    const o = state.orders.find(x => x.id === orderId);
+    if (!o) return;
+    o.status = nextStatus;
+    saveState();
+    renderAll();
+  }
+
+  function cancelOrder(orderId) {
+    if (!confirm("هل تريد إلغاء هذا الطلب؟")) return;
+    const idx = state.orders.findIndex(x => x.id === orderId);
+    if (idx === -1) return;
+    const o = state.orders[idx];
+    state.orders.splice(idx, 1);
+
+    if (typeof o.tableId === "number") {
+      const tbl = state.tables.find(t => t.id === o.tableId);
+      if (tbl) {
+        const stillActive = state.orders.some(
+          x => x.tableId === tbl.id && x.sessionId === tbl.sessionId && x.status !== "completed"
+        );
+        if (!stillActive) {
+          tbl.status = "free";
+          tbl.sessionId = uid(`sess_t${tbl.id}`);
+        }
+      }
+    }
+    saveState();
+    renderAll();
+  }
+
+  function payOrder(orderId, method) {
+    const o = state.orders.find(x => x.id === orderId);
+    if (!o || o.paid) return;
+    o.paid = true;
+    o.paymentMethod = method;
+    if (method === "CASH" && state.day.isOpen) {
+      state.day.currentCashSales = Number(state.day.currentCashSales || 0) + Number(o.total || 0);
+      if (state.printer.autoOpenDrawer) triggerCashDrawerPulse();
+    } else if (method === "CARD" && state.day.isOpen) {
+      state.day.currentCardSales = Number(state.day.currentCardSales || 0) + Number(o.total || 0);
+    }
+    saveState();
+    renderAll();
+  }
+
+  function completeAndRelease(orderId) {
+    const o = state.orders.find(x => x.id === orderId);
+    if (!o) return;
+    if (!o.paid) return alert("أكّد الدفع أولاً قبل إتمام الطلب وتحرير الطاولة.");
+    o.status = "completed";
+
+    if (typeof o.tableId === "number") {
+      const tbl = state.tables.find(t => t.id === o.tableId);
+      if (tbl) {
+        const stillActive = state.orders.some(
+          x => x.tableId === tbl.id && x.sessionId === tbl.sessionId && x.status !== "completed"
+        );
+        if (!stillActive) {
+          tbl.status = "free";
+          tbl.sessionId = uid(`sess_t${tbl.id}`);
+        }
+      }
+    }
+    saveState();
+    renderAll();
+  }
+
+  function releaseTable(tableId) {
+    const tbl = state.tables.find(t => t.id === tableId);
+    if (!tbl) return;
+    tbl.status = "free";
+    tbl.sessionId = uid(`sess_t${tbl.id}`);
+    saveState();
+    renderAll();
+  }
+
+  /* ---------------- CASH DRAWER & Z-REPORT ---------------- */
+  function openOrAddFloat() {
+    if (state.role !== "owner") return;
+    const val = parseFloat(document.getElementById("floatInput").value);
+    if (isNaN(val) || val < 0) return alert("أدخل مبلغ فكة صحيح.");
+
+    if (!state.day.isOpen) {
+      state.day.isOpen = true;
+      state.day.openedAt = new Date().toLocaleString();
+      state.day.cashFloat = val;
+      state.day.currentCashSales = 0;
+      state.day.currentCardSales = 0;
+      state.day.cashDrops = [];
+    } else {
+      state.day.cashFloat = Number(state.day.cashFloat || 0) + val;
+    }
+    document.getElementById("floatInput").value = "";
+    saveState();
+    renderAll();
+  }
+
+  function setExactFloat() {
+    if (state.role !== "owner") return;
+    const val = parseFloat(document.getElementById("floatInput").value);
+    if (isNaN(val) || val < 0) return alert("أدخل مبلغ فكة صحيح.");
+    state.day.cashFloat = val;
+    document.getElementById("floatInput").value = "";
+    saveState();
+    renderAll();
+  }
+
+  function recordCashDrop() {
+    if (state.role !== "owner") return;
+    if (!state.day.isOpen) return alert("افتح اليوم أولاً.");
+    const amt = parseFloat(document.getElementById("dropAmountInput").value);
+    const reason = document.getElementById("dropReasonInput").value.trim() || "سحب كاش";
+    if (isNaN(amt) || amt <= 0) return alert("أدخل مبلغ سحب صحيح.");
+
+    state.day.cashDrops.push({ amount: amt, reason, time: new Date().toLocaleTimeString() });
+    document.getElementById("dropAmountInput").value = "";
+    document.getElementById("dropReasonInput").value = "";
+    saveState();
+    renderAll();
+  }
+
+  function closeDayZReport() {
+    if (state.role !== "owner") return;
+    if (!state.day.isOpen) return alert("اليوم مغلق حالياً.");
+    const actual = parseFloat(document.getElementById("actualCashInput").value);
+    if (isNaN(actual) || actual < 0) return alert("أدخل الكاش الفعلي في الدرج.");
+
+    const dropsSum = (state.day.cashDrops || []).reduce((s, d) => s + Number(d.amount || 0), 0);
+    const cashSales = Number(state.day.currentCashSales || 0);
+    const cardSales = Number(state.day.currentCardSales || 0);
+    const expected = Number(state.day.cashFloat || 0) + cashSales - dropsSum;
+    const diff = actual - expected;
+
+    state.day.zReports.unshift({
+      closedAt: new Date().toLocaleString(),
+      openedAt: state.day.openedAt,
+      cashFloat: Number(state.day.cashFloat || 0),
+      cashSales,
+      cardSales,
+      dropsSum,
+      expectedCash: expected,
+      actualCash: actual,
+      variance: diff
+    });
+
+    state.day.isOpen = false;
+    state.day.cashFloat = 0;
+    state.day.currentCashSales = 0;
+    state.day.currentCardSales = 0;
+    state.day.cashDrops = [];
+    document.getElementById("actualCashInput").value = "";
+
+    saveState();
+    renderAll();
+    alert(`تم إغلاق اليوم وحفظ التقرير. الفرق: ${fmtRM(diff)}`);
+  }
+
+  function renderCashSection() {
+    const dropsSum = (state.day.cashDrops || []).reduce((s, d) => s + Number(d.amount || 0), 0);
+    const cashSales = Number(state.day.currentCashSales || 0);
+    const cardSales = Number(state.day.currentCardSales || 0);
+    const expected = Number(state.day.cashFloat || 0) + cashSales - dropsSum;
+
+    document.getElementById("dayStatus").textContent = state.day.isOpen ? "مفتوح" : "مغلق";
+    document.getElementById("floatVal").textContent = fmtRM(state.day.cashFloat || 0)
