@@ -32,7 +32,7 @@
     body {
       background-color: var(--bg-main);
       color: var(--text-main);
-      padding-bottom: 85px;
+      padding-bottom: 90px;
       min-height: 100vh;
     }
 
@@ -261,6 +261,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 10px;
     }
 
     .menu-item-info h4 {
@@ -384,8 +385,8 @@
     }
 
     .qty-btn {
-      width: 26px;
-      height: 26px;
+      width: 28px;
+      height: 28px;
       border-radius: 6px;
       border: none;
       background: #334155;
@@ -497,6 +498,91 @@
       display: flex;
       justify-content: space-between;
     }
+
+    /* QR Grid in Admin */
+    .qr-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    @media (min-width: 600px) {
+      .qr-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .qr-card {
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 12px;
+      padding: 14px 10px;
+      text-align: center;
+      border: 2px solid var(--border-color);
+    }
+
+    .qr-card h4 {
+      font-size: 1.05rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+      color: #0b1120;
+    }
+
+    .qr-card img {
+      width: 130px;
+      height: 130px;
+      margin: 4px auto;
+      display: block;
+    }
+
+    .qr-card p {
+      font-size: 0.75rem;
+      color: #475569;
+      margin-top: 4px;
+      font-weight: 600;
+    }
+
+    /* Customer Floating Cart Bar */
+    .customer-cart-bar {
+      position: fixed;
+      bottom: 12px;
+      left: 16px;
+      right: 16px;
+      max-width: 868px;
+      margin: 0 auto;
+      background: var(--accent-gold);
+      color: #0b1120;
+      padding: 14px 18px;
+      border-radius: 14px;
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 800;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+      z-index: 80;
+      cursor: pointer;
+    }
+
+    /* Print Styles for QR Codes */
+    @media print {
+      body {
+        background: #fff !important;
+        color: #000 !important;
+        padding: 0 !important;
+      }
+      header, .bottom-nav, .no-print {
+        display: none !important;
+      }
+      .qr-grid {
+        grid-template-columns: repeat(3, 1fr) !important;
+        gap: 16px !important;
+      }
+      .qr-card {
+        border: 2px solid #000 !important;
+        page-break-inside: avoid;
+      }
+    }
   </style>
 </head>
 <body>
@@ -505,14 +591,36 @@
   <header>
     <div class="brand">
       <h1>MEXITALIA POS</h1>
-      <span>نظام إدارة المطعم ونقاط البيع</span>
+      <span id="headerSubtitle">نظام إدارة المطعم ونقاط البيع</span>
     </div>
     <div class="role-badge" id="currentRoleBadge">عرض عام</div>
   </header>
 
   <div class="container">
 
-    <!-- 1. تبويب الطاولات (عرض حالة الطاولات وطلبات الزبون فقط بدون أزرار تحكم) -->
+    <!-- ================= واجهة طلب الزبون عبر QR الطاولة ================= -->
+    <section id="customer-qr-view" style="display:none;">
+      <div class="card-box" style="border-color: var(--accent-gold); text-align:center;">
+        <h2 style="color:var(--accent-gold); margin-bottom:4px;">أهلاً بك في MEXITALIA</h2>
+        <p style="font-size:0.9rem; color:var(--text-main);">أنت تطلب الآن من <strong id="custTableLabel" style="color:var(--accent-green);">طاولة 1</strong></p>
+      </div>
+
+      <!-- الطلبات السابقة المؤكدة على الطاولة -->
+      <div class="card-box" id="custConfirmedOrdersBox" style="display:none;">
+        <h4 style="color:var(--accent-green); margin-bottom:8px;">طلباتك المؤكدة على الطاولة:</h4>
+        <div id="custConfirmedList"></div>
+        <div style="margin-top:8px; padding-top:8px; border-top:1px solid var(--border-color); display:flex; justify-content:space-between; font-weight:800;">
+          <span>إجمالي الفاتورة الحالية:</span>
+          <span class="text-gold" id="custConfirmedTotal">RM 0.00</span>
+        </div>
+      </div>
+
+      <input type="text" id="custSearchInput" class="search-box" placeholder="ابحث في المنيو..." oninput="renderCustomerMenu()" />
+      <div class="categories-bar" id="custCategoryBar"></div>
+      <div id="custMenuContainer"></div>
+    </section>
+
+    <!-- ================= 1. تبويب الطاولات (عرض عام للقراءة فقط) ================= -->
     <section id="tab-tables" class="tab-pane active">
       <div class="stats-grid-3">
         <div class="stat-card">
@@ -535,14 +643,14 @@
       <div class="tables-grid" id="publicTablesGrid"></div>
     </section>
 
-    <!-- 2. تبويب المنيو (مقسم إلى أقسام مع بحث سريع) -->
+    <!-- ================= 2. تبويب المنيو المقسم ================= -->
     <section id="tab-menu" class="tab-pane">
       <input type="text" id="menuSearchInput" class="search-box" placeholder="ابحث عن صنف بالاسم..." oninput="renderPublicMenu()" />
       <div class="categories-bar" id="publicCategoryBar"></div>
       <div id="publicMenuContainer"></div>
     </section>
 
-    <!-- 3. تبويب التقارير والمبيعات -->
+    <!-- ================= 3. تبويب التقارير والمبيعات ================= -->
     <section id="tab-reports" class="tab-pane">
       <div class="section-title">
         <span>لوحة التحليلات والمبيعات</span>
@@ -584,9 +692,8 @@
       <div id="invoicesList"></div>
     </section>
 
-    <!-- 4. تبويب الكاشير (محمي بكلمة مرور مستقلة) -->
+    <!-- ================= 4. تبويب الكاشير (محمي بكلمة مرور مستقلة) ================= -->
     <section id="tab-cashier" class="tab-pane">
-      <!-- شاشة قفل الكاشير -->
       <div id="cashierLockScreen" class="lock-card">
         <h2>🔒 دخول الكاشير</h2>
         <p>أدخل رمز المرور الخاص بالكاشير لإدارة الطلبات وتحصيل الفواتير</p>
@@ -595,7 +702,6 @@
         <p style="margin-top:12px; font-size:0.75rem;">الرمز الافتراضي: 1111</p>
       </div>
 
-      <!-- واجهة عمل الكاشير -->
       <div id="cashierWorkspace" style="display:none;">
         <div class="section-title">
           <span>نقطة بيع الكاشير</span>
@@ -611,26 +717,40 @@
       </div>
     </section>
 
-    <!-- 5. تبويب الإدارة (محمي بكلمة مرور مستقلة) -->
+    <!-- ================= 5. تبويب الإدارة (محمي بكلمة مرور مستقلة) ================= -->
     <section id="tab-admin" class="tab-pane">
-      <!-- شاشة قفل الإدارة -->
       <div id="adminLockScreen" class="lock-card">
         <h2>🛡️ دخول الإدارة (Admin)</h2>
-        <p>أدخل رمز مرور الإدارة للتحكم بالأقسام، الأصناف، والأسعار</p>
+        <p>أدخل رمز مرور الإدارة للتحكم بالأقسام، الأصناف، وأكواد QR الطاولات</p>
         <input type="password" id="adminPinInput" class="pin-input" maxlength="6" placeholder="••••" inputmode="numeric" />
         <button class="btn btn-gold btn-block" onclick="unlockAdmin()">دخول الإدارة</button>
         <p style="margin-top:12px; font-size:0.75rem;">الرمز الافتراضي: 0000</p>
       </div>
 
-      <!-- واجهة الإدارة -->
       <div id="adminWorkspace" style="display:none;">
-        <div class="section-title">
+        <div class="section-title no-print">
           <span>لوحة تحكم الإدارة</span>
           <button class="btn btn-dark btn-sm" onclick="lockAdmin()">قفل الإدارة</button>
         </div>
 
-        <!-- إضافة قسم جديد -->
+        <!-- قسم توليد وطباعة QR لكل طاولة -->
         <div class="card-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;" class="no-print">
+            <div>
+              <h4 style="color:var(--accent-gold);">📱 أكواد QR للطاولات (1 - 20)</h4>
+              <p style="font-size:0.8rem; color:var(--text-muted);">يمسح الزبون الكود ليفتح المنيو على رقم طاولته مباشرة</p>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button class="btn btn-blue btn-sm" onclick="toggleQrGrid()">عرض / إخفاء الكودات</button>
+              <button class="btn btn-green btn-sm" onclick="printQrCodes()">🖨️ طباعة الكودات</button>
+            </div>
+          </div>
+
+          <div id="adminQrGrid" class="qr-grid" style="display:none;"></div>
+        </div>
+
+        <!-- إضافة قسم جديد -->
+        <div class="card-box no-print">
           <h4 style="margin-bottom:10px; color:var(--accent-gold);">+ إضافة قسم جديد للمنيو</h4>
           <div style="display:flex; gap:8px;">
             <input type="text" id="newCategoryName" class="form-input" placeholder="اسم القسم (مثلاً: مشويات، بيتزا، عصائر)" />
@@ -639,7 +759,7 @@
         </div>
 
         <!-- إضافة صنف جديد -->
-        <div class="card-box">
+        <div class="card-box no-print">
           <h4 style="margin-bottom:10px; color:var(--accent-green);">+ إضافة صنف جديد</h4>
           <div class="form-row">
             <select id="newItemCategory" class="form-select"></select>
@@ -650,14 +770,14 @@
         </div>
 
         <!-- إدارة الأصناف الحالية -->
-        <div class="card-box">
+        <div class="card-box no-print">
           <h4 style="margin-bottom:10px;">إدارة الأصناف الحالية (<span id="adminTotalItemsCount">0</span> صنف)</h4>
           <input type="text" id="adminSearchItem" class="search-box" placeholder="بحث لتعديل أو حذف صنف..." oninput="renderAdminItems()" />
           <div id="adminItemsList"></div>
         </div>
 
         <!-- تغيير كلمات المرور وإعادة الضبط -->
-        <div class="card-box">
+        <div class="card-box no-print">
           <h4 style="margin-bottom:10px; color:var(--accent-blue);">إعدادات الأمان والنظام</h4>
           <div class="form-row">
             <input type="text" id="setCashierPin" class="form-input" placeholder="رمز مرور الكاشير الجديد" />
@@ -672,7 +792,29 @@
 
   </div>
 
-  <!-- نافذة عرض تفاصيل الطاولة للزبون / العرض العام (بدون أزرار تعديل أو دفع) -->
+  <!-- شريط سلة الزبون العائم (يظهر فقط عند الدخول عبر QR الطاولة) -->
+  <div class="customer-cart-bar" id="customerCartBar" onclick="openCustomerCartModal()">
+    <span>🛒 سلة طلباتك (<span id="custCartCount">0</span>)</span>
+    <span id="custCartTotal">RM 0.00</span>
+  </div>
+
+  <!-- نافذة مراجعة وإرسال طلب الزبون -->
+  <div class="modal-overlay" id="customerCartModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>مراجعة طلبك - <span id="modalCustTableNum">طاولة 1</span></h3>
+        <button class="btn btn-dark btn-sm" onclick="closeCustomerCartModal()">إغلاق</button>
+      </div>
+      <div id="custCartItemsList"></div>
+      <div style="margin-top:14px; padding-top:10px; border-top:1px solid var(--border-color); display:flex; justify-content:space-between; font-weight:800; font-size:1.05rem;">
+        <span>إجمالي الطلب الجديد:</span>
+        <span class="text-gold" id="modalCustCartTotal">RM 0.00</span>
+      </div>
+      <button class="btn btn-green btn-block" style="margin-top:14px;" onclick="submitCustomerOrder()">✅ إرسال الطلب الآن</button>
+    </div>
+  </div>
+
+  <!-- نافذة عرض تفاصيل الطاولة للعرض العام (بدون أزرار تعديل أو دفع) -->
   <div class="modal-overlay" id="publicTableModal">
     <div class="modal-box">
       <div class="modal-header">
@@ -701,7 +843,7 @@
   </div>
 
   <!-- الشريط السفلي المستقل (5 تبويبات) -->
-  <nav class="bottom-nav">
+  <nav class="bottom-nav" id="mainBottomNav">
     <button class="nav-item active" onclick="switchTab('tables', this)">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/></svg>
       <span>الطاولات</span>
@@ -779,7 +921,181 @@
     let selectedPublicCategory = 'الكل';
     let selectedCashierCategory = 'الكل';
 
-    // التنقل بين التبويبات الخمسة
+    // متغيرات وضع الزبون عبر QR
+    let qrTableId = null;
+    let customerCart = [];
+    let selectedCustCategory = 'الكل';
+
+    // التحقق من وجود ?table=X في الرابط عند الفتح
+    function checkQrTableMode() {
+      const params = new URLSearchParams(window.location.search);
+      const tParam = parseInt(params.get('table'));
+      if (!isNaN(tParam) && tParam >= 1 && tParam <= appData.tables.length) {
+        qrTableId = tParam;
+        // إخفاء شريط التنقل العام وتبويبات الموظفين
+        document.getElementById('mainBottomNav').style.display = 'none';
+        document.querySelectorAll('.tab-pane').forEach(el => el.classList.remove('active'));
+        document.getElementById('customer-qr-view').style.display = 'block';
+
+        document.getElementById('headerSubtitle').textContent = 'قائمة الطعام والطلب الذاتي';
+        document.getElementById('currentRoleBadge').textContent = `طاولة ${qrTableId}`;
+        document.getElementById('currentRoleBadge').style.color = '#f59e0b';
+        document.getElementById('custTableLabel').textContent = `طاولة ${qrTableId}`;
+        document.getElementById('modalCustTableNum').textContent = `طاولة ${qrTableId}`;
+
+        renderCustomerConfirmedOrders();
+        renderCustomerMenu();
+        return true;
+      }
+      return false;
+    }
+
+    // ================= منطق طلبات الزبون عبر QR =================
+    function renderCustomerConfirmedOrders() {
+      const table = appData.tables.find(t => t.id === qrTableId);
+      const box = document.getElementById('custConfirmedOrdersBox');
+      if (!table || table.orders.length === 0) {
+        box.style.display = 'none';
+        return;
+      }
+      box.style.display = 'block';
+      document.getElementById('custConfirmedList').innerHTML = table.orders.map(o => `
+        <div class="order-row">
+          <span>${o.name} × ${o.qty}</span>
+          <span class="text-green">RM ${(o.price * o.qty).toFixed(2)}</span>
+        </div>
+      `).join('');
+      const total = table.orders.reduce((s, o) => s + (o.price * o.qty), 0);
+      document.getElementById('custConfirmedTotal').textContent = `RM ${total.toFixed(2)}`;
+    }
+
+    function renderCustomerMenu() {
+      const catBar = document.getElementById('custCategoryBar');
+      const allCats = ['الكل', ...appData.categories];
+      catBar.innerHTML = allCats.map(cat => `
+        <button class="cat-btn ${selectedCustCategory === cat ? 'active' : ''}" onclick="selectedCustCategory='${cat}'; renderCustomerMenu();">${cat}</button>
+      `).join('');
+
+      const query = document.getElementById('custSearchInput').value.trim().toLowerCase();
+      const container = document.getElementById('custMenuContainer');
+      container.innerHTML = '';
+
+      const catsToShow = selectedCustCategory === 'الكل' ? appData.categories : [selectedCustCategory];
+      catsToShow.forEach(cat => {
+        const items = appData.menu.filter(m =>
+          m.category === cat && (query === '' || m.name.toLowerCase().includes(query))
+        );
+        if (items.length > 0) {
+          const title = document.createElement('div');
+          title.className = 'menu-group-title';
+          title.textContent = cat;
+          container.appendChild(title);
+
+          items.forEach(item => {
+            const row = document.createElement('div');
+            row.className = 'menu-item';
+            row.innerHTML = `
+              <div class="menu-item-info">
+                <h4>${item.name}</h4>
+                <div class="menu-item-price">RM ${item.price.toFixed(2)}</div>
+              </div>
+              <button class="btn btn-gold btn-sm" onclick="addToCustomerCart(${item.id})">+ أضف</button>
+            `;
+            container.appendChild(row);
+          });
+        }
+      });
+    }
+
+    function addToCustomerCart(menuId) {
+      const item = appData.menu.find(m => m.id === menuId);
+      const existing = customerCart.find(c => c.id === menuId);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        customerCart.push({ id: item.id, name: item.name, price: item.price, qty: 1 });
+      }
+      updateCustomerCartBar();
+    }
+
+    function updateCustomerCartBar() {
+      const bar = document.getElementById('customerCartBar');
+      const count = customerCart.reduce((s, c) => s + c.qty, 0);
+      const total = customerCart.reduce((s, c) => s + (c.price * c.qty), 0);
+
+      if (count > 0) {
+        bar.style.display = 'flex';
+        document.getElementById('custCartCount').textContent = count;
+        document.getElementById('custCartTotal').textContent = `RM ${total.toFixed(2)}`;
+      } else {
+        bar.style.display = 'none';
+      }
+    }
+
+    function openCustomerCartModal() {
+      renderCustomerCartModal();
+      document.getElementById('customerCartModal').classList.add('open');
+    }
+
+    function closeCustomerCartModal() {
+      document.getElementById('customerCartModal').classList.remove('open');
+    }
+
+    function renderCustomerCartModal() {
+      const list = document.getElementById('custCartItemsList');
+      list.innerHTML = customerCart.map((item, idx) => `
+        <div class="order-row">
+          <div>
+            <strong>${item.name}</strong>
+            <div style="font-size:0.8rem; color:var(--text-muted);">RM ${item.price.toFixed(2)}</div>
+          </div>
+          <div class="qty-controls">
+            <button class="qty-btn" onclick="changeCustCartQty(${idx}, -1)">-</button>
+            <span>${item.qty}</span>
+            <button class="qty-btn" onclick="changeCustCartQty(${idx}, 1)">+</button>
+          </div>
+        </div>
+      `).join('');
+
+      const total = customerCart.reduce((s, c) => s + (c.price * c.qty), 0);
+      document.getElementById('modalCustCartTotal').textContent = `RM ${total.toFixed(2)}`;
+    }
+
+    function changeCustCartQty(idx, delta) {
+      customerCart[idx].qty += delta;
+      if (customerCart[idx].qty <= 0) {
+        customerCart.splice(idx, 1);
+      }
+      updateCustomerCartBar();
+      if (customerCart.length === 0) {
+        closeCustomerCartModal();
+      } else {
+        renderCustomerCartModal();
+      }
+    }
+
+    function submitCustomerOrder() {
+      if (customerCart.length === 0) return;
+      const table = appData.tables.find(t => t.id === qrTableId);
+
+      customerCart.forEach(cItem => {
+        const existing = table.orders.find(o => o.id === cItem.id);
+        if (existing) {
+          existing.qty += cItem.qty;
+        } else {
+          table.orders.push({ ...cItem });
+        }
+      });
+
+      saveData();
+      customerCart = [];
+      updateCustomerCartBar();
+      closeCustomerCartModal();
+      renderCustomerConfirmedOrders();
+      alert(`تم إرسال طلبك بنجاح إلى طاولة ${qrTableId}!`);
+    }
+
+    // ================= التنقل بين التبويبات الخمسة =================
     function switchTab(tabName, btnEl) {
       document.querySelectorAll('.tab-pane').forEach(el => el.classList.remove('active'));
       document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
@@ -787,7 +1103,6 @@
       document.getElementById('tab-' + tabName).classList.add('active');
       if (btnEl) btnEl.classList.add('active');
 
-      // تحديث الشارة العلوية حسب القسم
       const badge = document.getElementById('currentRoleBadge');
       if (tabName === 'cashier' && isCashierUnlocked) {
         badge.textContent = 'وضع الكاشير';
@@ -1178,7 +1493,37 @@
       catSelect.innerHTML = appData.categories.map(c => `<option value="${c}">${c}</option>`).join('');
       document.getElementById('setCashierPin').value = appData.pins.cashier;
       document.getElementById('setAdminPin').value = appData.pins.admin;
+      renderAdminQrCodes();
       renderAdminItems();
+    }
+
+    // توليد أكواد QR لكل طاولة
+    function renderAdminQrCodes() {
+      const grid = document.getElementById('adminQrGrid');
+      const baseUrl = window.location.origin + window.location.pathname;
+
+      grid.innerHTML = appData.tables.map(t => {
+        const tableUrl = `${baseUrl}?table=${t.id}`;
+        const qrImgUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(tableUrl)}`;
+        return `
+          <div class="qr-card">
+            <h4>MEXITALIA</h4>
+            <div style="font-weight:800; color:#d97706; margin-bottom:4px;">طاولة ${t.id}</div>
+            <img src="${qrImgUrl}" alt="QR طاولة ${t.id}" loading="lazy" />
+            <p>امسح الكود للطلب</p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleQrGrid() {
+      const grid = document.getElementById('adminQrGrid');
+      grid.style.display = grid.style.display === 'none' ? 'grid' : 'none';
+    }
+
+    function printQrCodes() {
+      document.getElementById('adminQrGrid').style.display = 'grid';
+      setTimeout(() => window.print(), 400);
     }
 
     function addCategory() {
@@ -1279,8 +1624,10 @@
       alert('تم تصفير سجل المبيعات');
     }
 
-    // تشغيل العرض الأولي
-    renderPublicTables();
+    // بدء التشغيل (فحص وضع QR أولاً، وإلا فتح وضع النظام العام)
+    if (!checkQrTableMode()) {
+      renderPublicTables();
+    }
   </script>
 </body>
-</html>
+      </html>
