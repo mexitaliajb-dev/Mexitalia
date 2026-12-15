@@ -1,118 +1,16 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MEXITALIA POS</title>
-  <!-- Firebase SDK -->
-  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+function submitOrder() {
+  if (currentOrder.length === 0) return;
 
-  <style>
-    :root {
-      --bg-main: #0b1120;
-      --bg-card: #162032;
-      --border-color: #263349;
-      --text-main: #f8fafc;
-      --text-muted: #94a3b8;
-      --accent-gold: #f59e0b;
-      --accent-green: #10b981;
-      --accent-red: #ef4444;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
-    body { background-color: var(--bg-main); color: var(--text-main); padding-bottom: 90px; }
-    header { background-color: #0f172a; border-bottom: 1px solid var(--border-color); padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; }
-    .brand h1 { font-size: 1.25rem; color: var(--accent-gold); }
-    .container { max-width: 900px; margin: 0 auto; padding: 16px; }
-    .card-box { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; padding: 14px; margin-bottom: 14px; }
-    .btn { border: none; border-radius: 8px; padding: 10px 14px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; width: 100%; }
-    .btn-green { background: var(--accent-green); color: #052e16; }
-    .menu-item { background: var(--bg-card); border: 1px solid var(--border-color); padding: 12px 14px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; border-radius: 10px; }
-    .order-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border-color); }
-  </style>
-</head>
-<body>
-
-  <header>
-    <div class="brand"><h1>MEXITALIA POS</h1></div>
-    <span style="color: var(--accent-gold);">نظام الطلبات الذكي</span>
-  </header>
-
-  <div class="container">
-    <div class="card-box" style="text-align: center;">
-      <h2 style="color: var(--accent-gold);">أهلاً بك في MEXITALIA</h2>
-      <p>يمكنك تقديم طلباتك مباشرة من هنا</p>
-    </div>
-
-    <div id="menuContainer"></div>
-  </div>
-
-  <div style="position: fixed; bottom: 0; left: 0; right: 0; background: #0f172a; padding: 16px; text-align: center; border-top: 1px solid var(--border-color);">
-    <button class="btn btn-green" onclick="submitOrder()">إرسال الطلب</button>
-  </div>
-
-  <script>
-    // إعدادات فايربيز (ضع بيانات مشروعك هنا)
-    const firebaseConfig = {
-      apiKey: "YOUR_API_KEY",
-      authDomain: "mexitalia-pos.firebaseapp.com",
-      databaseURL: "https://mexitalia-pos-default-rtdb.firebaseio.com/",
-      projectId: "mexitalia-pos",
-      storageBucket: "mexitalia-pos.appspot.com",
-      messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
-      appId: "YOUR_APP_ID"
-    };
-
-    firebase.initializeApp(firebaseConfig);
-    const db = firebase.database();
-
-    const menuItems = [
-      { id: 1, name: 'ناتشوز مكسيكي بالجبن', price: 14.00 },
-      { id: 2, name: 'تاكو لحم مكسيكي', price: 18.00 },
-      { id: 3, name: 'بيتزا مارغريتا إيطالية', price: 22.00 }
-    ];
-
-    let currentOrder = [];
-
-    function renderMenu() {
-      const container = document.getElementById('menuContainer');
-      container.innerHTML = menuItems.map(item => `
-        <div class="menu-item">
-          <div>
-            <h4>${item.name}</h4>
-            <span style="color: var(--accent-green);">RM ${item.price.toFixed(2)}</span>
-          </div>
-          <button onclick="addToOrder(${item.id})" style="padding: 6px 12px; border-radius: 6px;">+ أضف</button>
-        </div>
-      `).join('');
-    }
-
-    function addToOrder(id) {
-      const item = menuItems.find(m => m.id === id);
-      currentOrder.push(item);
-      alert('تم إضافة: ' + item.name);
-    }
-
-    function submitOrder() {
-      if (currentOrder.length === 0) return;
-
-      // إرسال البيانات إلى فايربيز
-      const newOrderRef = db.ref('orders').push();
-      newOrderRef.set({
-        items: currentOrder,
-        timestamp: Date.now(),
-        status: 'جديد'
-      }, (error) => {
-        if (!error) {
-          alert('تم إرسال الطلب بنجاح!');
-          currentOrder = [];
-        } else {
-          alert('حدث خطأ في الإرسال');
-        }
-      });
-    }
-
-    renderMenu();
-  </script>
-</body>
-</html>
+  const newOrderRef = database.ref('orders').push();
+  newOrderRef.set({
+    items: currentOrder,
+    timestamp: Date.now(),
+    status: 'جديدة'
+  }).then(() => {
+    currentOrder = [];
+    renderCart(); // أو اسم دالة عرض السلة عندك
+    alert('تم توفير الطلب الفعال!');
+  }).catch((error) => {
+    alert('حدث خطأ في المحاولة');
+  });
+}
