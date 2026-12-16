@@ -1,13 +1,13 @@
-&lt;!DOCTYPE html&gt;
-&lt;html lang="ar" dir="rtl"&gt;
-&lt;head&gt;
-  &lt;meta charset="UTF-8" /&gt;
-  &lt;meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" /&gt;
-  &lt;title&gt;MEXITALIA - شاشة عرض المنيو&lt;/title&gt;
-  &lt;link rel="preconnect" href="https://fonts.googleapis.com"&gt;
-  &lt;link rel="preconnect" href="https://fonts.gstatic.com" crossorigin&gt;
-  &lt;link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&amp;family=Montserrat:wght@600;700;800&amp;display=swap" rel="stylesheet"&gt;
-  &lt;style&gt;
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MEXITALIA - شاشة عرض المنيو</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
     :root {
       --gold: #d4af37;
       --gold-soft: rgba(212, 175, 55, 0.78);
@@ -33,7 +33,6 @@
       user-select: none;
     }
 
-    /* الحاوية الرئيسية بملء الشاشة */
     .showcase-container {
       position: relative;
       width: 100vw;
@@ -42,7 +41,6 @@
       cursor: pointer;
     }
 
-    /* طبقة الخلفية المتحركة (Ken Burns) */
     .slide-bg-layer {
       position: absolute;
       inset: 0;
@@ -69,7 +67,6 @@
       }
     }
 
-    /* طبقة التظليل المتدرجة لضمان وضوح النصوص */
     .vignette-overlay {
       position: absolute;
       inset: 0;
@@ -80,7 +77,6 @@
       pointer-events: none;
     }
 
-    /* الترويسة العلوية (الشعار) */
     .top-header {
       position: absolute;
       top: clamp(28px, 6vh, 56px);
@@ -108,7 +104,6 @@
       letter-spacing: 0.04em;
     }
 
-    /* محتوى الطبق في المنتصف */
     .center-content {
       position: absolute;
       inset: 0;
@@ -157,7 +152,6 @@
       text-shadow: 0 2px 14px rgba(0, 0, 0, 0.8);
     }
 
-    /* الشريط السفلي (المؤشرات والعداد) */
     .bottom-controls {
       position: absolute;
       bottom: clamp(24px, 5vh, 46px);
@@ -209,83 +203,76 @@
       color: var(--text-muted);
       margin-top: 2px;
     }
-  &lt;/style&gt;
-&lt;/head&gt;
-&lt;body&gt;
-  &lt;div class="showcase-container" id="showcase"&gt;
-    &lt;!-- طبقتا الخلفية للتبديل السلس --&gt;
-    &lt;div class="slide-bg-layer active" id="bgLayerA"&gt;&lt;/div&gt;
-    &lt;div class="slide-bg-layer" id="bgLayerB"&gt;&lt;/div&gt;
+  </style>
+</head>
+<body>
+  <div class="showcase-container" id="showcase">
+    <div class="slide-bg-layer active" id="bgLayerA"></div>
+    <div class="slide-bg-layer" id="bgLayerB"></div>
+    <div class="vignette-overlay"></div>
 
-    &lt;!-- التظليل --&gt;
-    &lt;div class="vignette-overlay"&gt;&lt;/div&gt;
+    <header class="top-header">
+      <div class="brand-title">MEXITALIA</div>
+      <div class="brand-subtitle">مطبخ مكسيكي &nbsp;·&nbsp; إيطالي</div>
+    </header>
 
-    &lt;!-- الشعار العلوي --&gt;
-    &lt;header class="top-header"&gt;
-      &lt;div class="brand-title"&gt;MEXITALIA&lt;/div&gt;
-      &lt;div class="brand-subtitle"&gt;مطبخ مكسيكي  ·  إيطالي&lt;/div&gt;
-    &lt;/header&gt;
+    <main class="center-content">
+      <div class="dish-info" id="dishInfo">
+        <div class="dish-category" id="dishCategory"></div>
+        <h1 class="dish-name" id="dishName"></h1>
+        <div class="dish-price" id="dishPrice"></div>
+      </div>
+    </main>
 
-    &lt;!-- بيانات الطبق في المنتصف --&gt;
-    &lt;main class="center-content"&gt;
-      &lt;div class="dish-info" id="dishInfo"&gt;
-        &lt;div class="dish-category" id="dishCategory"&gt;&lt;/div&gt;
-        &lt;h1 class="dish-name" id="dishName"&gt;&lt;/h1&gt;
-        &lt;div class="dish-price" id="dishPrice"&gt;&lt;/div&gt;
-      &lt;/div&gt;
-    &lt;/main&gt;
+    <footer class="bottom-controls">
+      <div class="dots-indicator" id="dotsContainer"></div>
+      <div class="slide-counter" id="slideCounter">1 / 1</div>
+      <div class="tap-hint">المس الشاشة للعودة إلى المنيو</div>
+    </footer>
+  </div>
 
-    &lt;!-- المؤشر السفلي --&gt;
-    &lt;footer class="bottom-controls"&gt;
-      &lt;div class="dots-indicator" id="dotsContainer"&gt;&lt;/div&gt;
-      &lt;div class="slide-counter" id="slideCounter"&gt;1 / 1&lt;/div&gt;
-      &lt;div class="tap-hint"&gt;المس الشاشة للعودة إلى المنيو&lt;/div&gt;
-    &lt;/footer&gt;
-  &lt;/div&gt;
-
-  &lt;script&gt;
-    // قائمة الأصناف: يمكنك إضافة أو تعديل الأصناف والصور والأسعار هنا بسهولة
+  <script>
     const menuItems = [
       {
         category: "شوربات",
         name: "شوربة المشروم",
         price: "RM 18.00",
-        image: "https://images.unsplash.com/photo-1547592166-23ac45744acd?auto=format&amp;fit=crop&amp;w=1400&amp;q=85"
+        image: "https://images.unsplash.com/photo-1547592166-23ac45744acd?auto=format&fit=crop&w=1400&q=85"
       },
       {
         category: "شوربات",
         name: "شوربة اللحم",
         price: "RM 22.00",
-        image: "https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&amp;fit=crop&amp;w=1400&amp;q=85"
+        image: "https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=1400&q=85"
       },
       {
         category: "مقبلات مكسيكية",
         name: "ناتشوز سوبريم",
         price: "RM 24.00",
-        image: "https://images.unsplash.com/photo-1513456852971-30c0b8199d4d?auto=format&amp;fit=crop&amp;w=1400&amp;q=85"
+        image: "https://images.unsplash.com/photo-1513456852971-30c0b8199d4d?auto=format&fit=crop&w=1400&q=85"
       },
       {
         category: "أطباق إيطالية",
         name: "بيتزا مارغريتا",
         price: "RM 28.00",
-        image: "https://images.unsplash.com/photo-1574071318508-1cdbab80d002?auto=format&amp;fit=crop&amp;w=1400&amp;q=85"
+        image: "https://images.unsplash.com/photo-1574071318508-1cdbab80d002?auto=format&fit=crop&w=1400&q=85"
       },
       {
         category: "تاكو وفاهيتا",
         name: "تاكو اللحم المشوي",
         price: "RM 26.00",
-        image: "https://images.unsplash.com/photo-1551504734-5ee1c4a1479b?auto=format&amp;fit=crop&amp;w=1400&amp;q=85"
+        image: "https://images.unsplash.com/photo-1551504734-5ee1c4a1479b?auto=format&fit=crop&w=1400&q=85"
       },
       {
         category: "باستا",
         name: "فيتوتشيني ألفريدو",
         price: "RM 29.00",
-        image: "https://images.unsplash.com/photo-1645112411341-6c4fd023714a?auto=format&amp;fit=crop&amp;w=1400&amp;q=85"
+        image: "https://images.unsplash.com/photo-1645112411341-6c4fd023714a?auto=format&fit=crop&w=1400&q=85"
       }
     ];
 
-    const SLIDE_INTERVAL_MS = 5000; // مدة عرض كل شريحة بالملي ثانية (5 ثوانٍ)
-    const MAX_VISIBLE_DOTS = 10;    // أقصى عدد نقاط ظاهر في المؤشر
+    const SLIDE_INTERVAL_MS = 5000;
+    const MAX_VISIBLE_DOTS = 10;
 
     let currentIndex = 0;
     let activeLayer = 'A';
@@ -301,37 +288,34 @@
     const slideCounter = document.getElementById('slideCounter');
     const showcase = document.getElementById('showcase');
 
-    // إنشاء نقاط المؤشر السفلي
     function renderDots() {
       dotsContainer.innerHTML = '';
       const total = menuItems.length;
       const dotCount = Math.min(total, MAX_VISIBLE_DOTS);
-      const activeDotIndex = total &lt;= MAX_VISIBLE_DOTS
+      const activeDotIndex = total <= MAX_VISIBLE_DOTS
         ? currentIndex
         : Math.floor((currentIndex / total) * MAX_VISIBLE_DOTS);
 
-      for (let i = 0; i &lt; dotCount; i++) {
+      for (let i = 0; i < dotCount; i++) {
         const dot = document.createElement('span');
         dot.className = 'dot' + (i === activeDotIndex ? ' active' : '');
         dotsContainer.appendChild(dot);
       }
     }
 
-    // تحديث الشريحة المعروضة
     function showSlide(index, immediate = false) {
       const item = menuItems[index];
       const nextLayer = activeLayer === 'A' ? bgLayerB : bgLayerA;
       const prevLayer = activeLayer === 'A' ? bgLayerA : bgLayerB;
 
-      // تجهيز الصورة الجديدة وإعادة تشغيل حركة Ken Burns
       nextLayer.style.backgroundImage = `url('${item.image}')`;
       nextLayer.classList.remove('active');
-      void nextLayer.offsetWidth; // إجبار المتصفح على إعادة ضبط الأنيميشن
+      void nextLayer.offsetWidth;
       nextLayer.classList.add('active');
       prevLayer.classList.remove('active');
       activeLayer = activeLayer === 'A' ? 'B' : 'A';
 
-      const applyText = () =&gt; {
+      const applyText = () => {
         dishCategory.textContent = item.category;
         dishName.textContent = item.name;
         dishPrice.textContent = item.price;
@@ -365,23 +349,18 @@
       }
     }
 
-    // عند لمس الشاشة: الانتقال إلى صفحة المنيو الرئيسية أو إظهار تنبيه
-    showcase.addEventListener('click', () =&gt; {
-      // استبدل الرابط أدناه برابط صفحة المنيو في موقعك على GitHub إذا أردت التحويل المباشر
-      // window.location.href = 'menu.html';
+    showcase.addEventListener('click', () => {
       nextSlide();
       startAutoPlay();
     });
 
-    // تحميل مسبق للصور لتجنب أي تأخير أثناء العرض
-    menuItems.forEach(item =&gt; {
+    menuItems.forEach(item => {
       const img = new Image();
       img.src = item.image;
     });
 
-    // بدء العرض
     showSlide(0, true);
     startAutoPlay();
-  &lt;/script&gt;
-&lt;/body&gt;
-&lt;/html&gt;
+  </script>
+</body>
+</html>
