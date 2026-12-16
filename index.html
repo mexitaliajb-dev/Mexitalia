@@ -1,791 +1,387 @@
-<!DOCTYPE html>
-<html lang="en" dir="ltr">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MEXITALIA POS — Complete Restaurant Management System</title>
-
-  <!-- Firebase SDK -->
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-
-  <style>
+&lt;!DOCTYPE html&gt;
+&lt;html lang="ar" dir="rtl"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8" /&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" /&gt;
+  &lt;title&gt;MEXITALIA - شاشة عرض المنيو&lt;/title&gt;
+  &lt;link rel="preconnect" href="https://fonts.googleapis.com"&gt;
+  &lt;link rel="preconnect" href="https://fonts.gstatic.com" crossorigin&gt;
+  &lt;link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&amp;family=Montserrat:wght@600;700;800&amp;display=swap" rel="stylesheet"&gt;
+  &lt;style&gt;
     :root {
-      --bg-main: #0b1120;
-      --bg-card: #162032;
-      --bg-soft: #1e293b;
-      --border: #263349;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --gold: #f59e0b;
-      --green: #10b981;
-      --red: #ef4444;
-      --blue: #3b82f6;
+      --gold: #d4af37;
+      --gold-soft: rgba(212, 175, 55, 0.78);
+      --text-white: #ffffff;
+      --text-muted: rgba(255, 255, 255, 0.58);
+      --dot-inactive: rgba(255, 255, 255, 0.28);
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
     }
 
-    body {
-      background: var(--bg-main);
-      color: var(--text);
-      padding-bottom: 60px;
-    }
-
-    header {
-      background: #0f172a;
-      border-bottom: 1px solid var(--border);
-      padding: 14px 18px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-      position: sticky;
-      top: 0;
-      z-index: 30;
-    }
-
-    .brand {
-      font-size: 1.2rem;
-      font-weight: 800;
-      color: var(--gold);
-    }
-
-    .sub {
-      font-size: 0.85rem;
-      color: var(--muted);
-    }
-
-    .tabs {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .tab-btn {
-      background: var(--bg-soft);
-      color: var(--text);
-      border: 1px solid var(--border);
-      padding: 8px 14px;
-      border-radius: 8px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .tab-btn.active {
-      background: var(--gold);
-      color: #0f172a;
-      border-color: var(--gold);
-    }
-
-    .container {
-      max-width: 1180px;
-      margin: 20px auto;
-      padding: 0 16px;
-    }
-
-    .section {
-      display: none;
-    }
-
-    .section.active {
-      display: block;
-    }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1.35fr 1fr;
-      gap: 16px;
-    }
-
-    @media (max-width: 860px) {
-      .grid-2 {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
-      margin-bottom: 16px;
-    }
-
-    .card h2, .card h3 {
-      margin-bottom: 12px;
-      color: var(--gold);
-    }
-
-    .cats {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 12px;
-    }
-
-    .cat-btn {
-      background: var(--bg-soft);
-      color: var(--text);
-      border: 1px solid var(--border);
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .cat-btn.active {
-      background: var(--blue);
-      color: #fff;
-      border-color: var(--blue);
-    }
-
-    .tables-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
-      gap: 10px;
-    }
-
-    .table-box {
-      background: var(--bg-soft);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-      text-align: center;
-      cursor: pointer;
-    }
-
-    .table-box.selected {
-      border-color: var(--gold);
-      box-shadow: 0 0 0 1px var(--gold);
-    }
-
-    .table-box.busy {
-      border-color: var(--red);
-    }
-
-    .badge {
-      display: inline-block;
-      margin-top: 6px;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 0.75rem;
-      font-weight: 700;
-    }
-
-    .badge.free {
-      background: rgba(16, 185, 129, 0.18);
-      color: #6ee7b7;
-    }
-
-    .badge.busy {
-      background: rgba(239, 68, 68, 0.2);
-      color: #fca5a5;
-    }
-
-    .menu-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      padding: 12px 0;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .menu-item:last-child {
-      border-bottom: none;
-    }
-
-    .price {
-      color: var(--gold);
-      font-weight: 700;
-    }
-
-    button {
-      cursor: pointer;
-      border: none;
-      border-radius: 8px;
-      font-weight: 700;
-    }
-
-    .btn-add {
-      background: var(--bg-soft);
-      color: var(--text);
-      border: 1px solid var(--border);
-      padding: 8px 14px;
-    }
-
-    .btn-green {
-      background: var(--green);
-      color: #052e16;
-      padding: 10px 16px;
-    }
-
-    .btn-blue {
-      background: var(--blue);
-      color: #fff;
-      padding: 8px 12px;
-    }
-
-    .btn-red {
-      background: var(--red);
-      color: #fff;
-      padding: 6px 10px;
-    }
-
-    .cart-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 0;
-      border-bottom: 1px dashed var(--border);
-      font-size: 0.92rem;
-    }
-
-    .qty-controls {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    select, input {
+    html, body {
       width: 100%;
-      background: var(--bg-soft);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px;
-      margin-bottom: 10px;
+      height: 100%;
+      overflow: hidden;
+      background-color: #0b0b0b;
+      font-family: 'Cairo', sans-serif;
+      color: var(--text-white);
+      user-select: none;
     }
 
-    .order-card {
-      background: var(--bg-soft);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-      margin-bottom: 10px;
+    /* الحاوية الرئيسية بملء الشاشة */
+    .showcase-container {
+      position: relative;
+      width: 100vw;
+      height: 100dvh;
+      overflow: hidden;
+      cursor: pointer;
     }
 
-    .stats {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 12px;
-      margin-bottom: 16px;
+    /* طبقة الخلفية المتحركة (Ken Burns) */
+    .slide-bg-layer {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      opacity: 0;
+      transform: scale(1);
+      transition: opacity 1s ease-in-out;
+      will-change: transform, opacity;
     }
 
-    .stat-box {
-      background: var(--bg-soft);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px;
+    .slide-bg-layer.active {
+      opacity: 1;
+      animation: kenBurns 7s ease-in-out forwards;
     }
 
-    .stat-val {
-      font-size: 1.25rem;
+    @keyframes kenBurns {
+      0% {
+        transform: scale(1) translate3d(0, 0, 0);
+      }
+      100% {
+        transform: scale(1.12) translate3d(-1.5%, -1.5%, 0);
+      }
+    }
+
+    /* طبقة التظليل المتدرجة لضمان وضوح النصوص */
+    .vignette-overlay {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at center, rgba(0, 0, 0, 0.22) 0%, rgba(0, 0, 0, 0.65) 100%),
+        linear-gradient(180deg, rgba(0, 0, 0, 0.78) 0%, rgba(0, 0, 0, 0.18) 38%, rgba(0, 0, 0, 0.25) 65%, rgba(0, 0, 0, 0.88) 100%);
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* الترويسة العلوية (الشعار) */
+    .top-header {
+      position: absolute;
+      top: clamp(28px, 6vh, 56px);
+      left: 0;
+      right: 0;
+      z-index: 2;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .brand-title {
+      font-family: 'Montserrat', sans-serif;
+      font-size: clamp(1.55rem, 4.2vw, 2.5rem);
       font-weight: 800;
-      color: var(--gold);
+      letter-spacing: 0.22em;
+      color: var(--text-white);
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.65);
+    }
+
+    .brand-subtitle {
       margin-top: 6px;
+      font-size: clamp(0.85rem, 2.2vw, 1.1rem);
+      font-weight: 600;
+      color: var(--gold-soft);
+      letter-spacing: 0.04em;
     }
 
-    .receipt {
-      background: #ffffff;
-      color: #111827;
-      padding: 16px;
-      border-radius: 10px;
-      margin-top: 12px;
-      font-size: 0.9rem;
+    /* محتوى الطبق في المنتصف */
+    .center-content {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 0 24px;
+      text-align: center;
+      pointer-events: none;
     }
 
-    @media print {
-      body * {
-        visibility: hidden;
-      }
-      #receiptArea, #receiptArea * {
-        visibility: visible;
-      }
-      #receiptArea {
-        position: absolute;
-        left: 0;
-        top: 0;
-        width: 100%;
-        background: #fff;
-        color: #000;
-      }
-    }
-  </style>
-</head>
-<body>
-  <header>
-    <div>
-      <div class="brand">MEXITALIA POS</div>
-      <div class="sub">Complete Restaurant System — Menu, Tables, Cashier, Payments, Print &amp; Reports</div>
-    </div>
-    <div class="tabs">
-      <button class="tab-btn active" onclick="switchTab('posTab', this)">Menu &amp; Order</button>
-      <button class="tab-btn" onclick="switchTab('cashierTab', this)">Cashier &amp; Payments</button>
-      <button class="tab-btn" onclick="switchTab('adminTab', this)">Admin &amp; Reports</button>
-    </div>
-  </header>
-
-  <div class="container">
-    <!-- Menu, Tables & Order Section -->
-    <div id="posTab" class="section active">
-      <div class="card">
-        <h3>Select Table or Service Type</h3>
-        <div id="tablesGrid" class="tables-grid"></div>
-      </div>
-
-      <div class="grid-2">
-        <div class="card">
-          <h3>Restaurant Menu</h3>
-          <input type="text" id="searchInput" placeholder="Search menu items..." oninput="renderMenu()" />
-          <div id="catsBar" class="cats"></div>
-          <div id="menuList"></div>
-        </div>
-
-        <div class="card">
-          <h3>Current Order Cart</h3>
-          <div class="sub" style="margin-bottom:10px;">
-            Selected Location: <strong id="selectedTableLabel">Table 1</strong>
-          </div>
-          <div id="cartItems"></div>
-          <hr style="border-color:var(--border); margin:12px 0;" />
-
-          <label class="sub">Order Notes (Optional)</label>
-          <input type="text" id="orderNotes" placeholder="e.g., No spicy sauce, extra cheese..." />
-
-          <label class="sub">Payment Method</label>
-          <select id="paymentMethod">
-            <option value="Cash">Cash</option>
-            <option value="QRPay / E-Wallet">QRPay / E-Wallet</option>
-            <option value="Card">Card</option>
-          </select>
-
-          <label class="sub">Tax / Service (%)</label>
-          <input type="number" id="taxInput" value="0" min="0" max="50" step="1" oninput="renderCart()" />
-
-          <label class="sub">Discount (RM)</label>
-          <input type="number" id="discountInput" value="0" min="0" step="0.5" oninput="renderCart()" />
-
-          <div id="totalsBreakdown" class="sub" style="margin: 10px 0; line-height: 1.7;"></div>
-
-          <button class="btn-green" style="width:100%;" onclick="submitOrder()">Submit Order &amp; Clear Cart</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- Cashier, Payments & Receipt Printing Section -->
-    <div id="cashierTab" class="section">
-      <div class="grid-2">
-        <div class="card">
-          <h3>Cashier Orders &amp; Payment Status</h3>
-          <div id="ordersList"></div>
-        </div>
-
-        <div class="card">
-          <h3>Receipt Preview &amp; Print</h3>
-          <button class="btn-blue" onclick="window.print()">Print Receipt</button>
-          <div id="receiptArea" class="receipt">
-            <div style="text-align:center; font-weight:800; margin-bottom:8px;">MEXITALIA RECEIPT</div>
-            <div id="receiptContent">Select an order from the cashier list to preview and print the receipt.</div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Admin & Reports Section -->
-    <div id="adminTab" class="section">
-      <div class="card">
-        <h3>Sales &amp; Financial Reports</h3>
-        <div class="stats">
-          <div class="stat-box">
-            <div class="sub">Total Sales</div>
-            <div id="statSales" class="stat-val">RM 0.00</div>
-          </div>
-          <div class="stat-box">
-            <div class="sub">Total Orders</div>
-            <div id="statOrders" class="stat-val">0</div>
-          </div>
-          <div class="stat-box">
-            <div class="sub">Paid Orders</div>
-            <div id="statPaid" class="stat-val">0</div>
-          </div>
-          <div class="stat-box">
-            <div class="sub">Cash vs. Digital</div>
-            <div id="statMethods" class="stat-val" style="font-size:0.95rem;">Cash: RM 0.00 | Digital: RM 0.00</div>
-          </div>
-        </div>
-      </div>
-
-      <div class="grid-2">
-        <div class="card">
-          <h3>Add New Menu Item</h3>
-          <input type="text" id="newItemName" placeholder="Item Name (e.g., Spicy Chicken Burger)" />
-          <select id="newItemCat">
-            <option value="Main Course">Main Course</option>
-            <option value="Starters">Starters</option>
-            <option value="Drinks">Drinks</option>
-            <option value="Desserts">Desserts</option>
-          </select>
-          <input type="number" id="newItemPrice" placeholder="Price (RM)" step="0.5" />
-          <button class="btn-green" onclick="addMenuItem()">Save Item</button>
-        </div>
-
-        <div class="card">
-          <h3>Manage Current Menu Items</h3>
-          <div id="adminMenuList"></div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    const firebaseConfig = {
-      apiKey: "YOUR_API_KEY",
-      authDomain: "mexitalia-pos.firebaseapp.com",
-      databaseURL: "https://mexitalia-pos-default-rtdb.firebaseio.com",
-      projectId: "mexitalia-pos",
-      storageBucket: "mexitalia-pos.appspot.com",
-      messagingSenderId: "YOUR_SENDER_ID",
-      appId: "YOUR_APP_ID"
-    };
-
-    let database = null;
-    try {
-      if (firebaseConfig.apiKey !== "YOUR_API_KEY") {
-        firebase.initializeApp(firebaseConfig);
-        database = firebase.database();
-      }
-    } catch (e) {
-      console.warn("Firebase init warning:", e);
+    .dish-info {
+      transition: opacity 0.55s ease, transform 0.55s ease;
     }
 
-    const tables = ["Table 1", "Table 2", "Table 3", "Table 4", "Table 5", "Table 6", "Takeaway / Delivery"];
-    let selectedTable = tables[0];
+    .dish-info.fade-out {
+      opacity: 0;
+      transform: translateY(14px);
+    }
 
-    const categories = ["All", "Main Course", "Starters", "Drinks", "Desserts"];
-    let selectedCategory = "All";
+    .dish-category {
+      font-size: clamp(0.95rem, 2.5vw, 1.25rem);
+      font-weight: 600;
+      color: var(--gold-soft);
+      margin-bottom: 6px;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
+    }
 
-    let menuItems = [
-      { id: 1, name: "Mexican Cheese Nachos", category: "Starters", price: 14.00 },
-      { id: 2, name: "Mexican Beef Tacos", category: "Main Course", price: 18.00 },
-      { id: 3, name: "Italian Margherita Pizza", category: "Main Course", price: 22.00 },
-      { id: 4, name: "Mint Lemonade", category: "Drinks", price: 8.00 },
-      { id: 5, name: "Italian Tiramisu", category: "Desserts", price: 12.00 }
+    .dish-name {
+      font-size: clamp(2.1rem, 7vw, 4rem);
+      font-weight: 800;
+      line-height: 1.2;
+      color: var(--text-white);
+      text-shadow: 0 4px 22px rgba(0, 0, 0, 0.85);
+      margin-bottom: 12px;
+    }
+
+    .dish-price {
+      font-family: 'Montserrat', 'Cairo', sans-serif;
+      font-size: clamp(1.35rem, 3.8vw, 2.1rem);
+      font-weight: 700;
+      color: var(--gold);
+      direction: ltr;
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.8);
+    }
+
+    /* الشريط السفلي (المؤشرات والعداد) */
+    .bottom-controls {
+      position: absolute;
+      bottom: clamp(24px, 5vh, 46px);
+      left: 0;
+      right: 0;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      padding: 0 16px;
+      pointer-events: none;
+    }
+
+    .dots-indicator {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      direction: ltr;
+    }
+
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background-color: var(--dot-inactive);
+      transition: all 0.35s ease;
+    }
+
+    .dot.active {
+      width: 28px;
+      background-color: var(--gold);
+      box-shadow: 0 0 10px rgba(212, 175, 55, 0.5);
+    }
+
+    .slide-counter {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      letter-spacing: 0.08em;
+      direction: ltr;
+    }
+
+    .tap-hint {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;div class="showcase-container" id="showcase"&gt;
+    &lt;!-- طبقتا الخلفية للتبديل السلس --&gt;
+    &lt;div class="slide-bg-layer active" id="bgLayerA"&gt;&lt;/div&gt;
+    &lt;div class="slide-bg-layer" id="bgLayerB"&gt;&lt;/div&gt;
+
+    &lt;!-- التظليل --&gt;
+    &lt;div class="vignette-overlay"&gt;&lt;/div&gt;
+
+    &lt;!-- الشعار العلوي --&gt;
+    &lt;header class="top-header"&gt;
+      &lt;div class="brand-title"&gt;MEXITALIA&lt;/div&gt;
+      &lt;div class="brand-subtitle"&gt;مطبخ مكسيكي  ·  إيطالي&lt;/div&gt;
+    &lt;/header&gt;
+
+    &lt;!-- بيانات الطبق في المنتصف --&gt;
+    &lt;main class="center-content"&gt;
+      &lt;div class="dish-info" id="dishInfo"&gt;
+        &lt;div class="dish-category" id="dishCategory"&gt;&lt;/div&gt;
+        &lt;h1 class="dish-name" id="dishName"&gt;&lt;/h1&gt;
+        &lt;div class="dish-price" id="dishPrice"&gt;&lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/main&gt;
+
+    &lt;!-- المؤشر السفلي --&gt;
+    &lt;footer class="bottom-controls"&gt;
+      &lt;div class="dots-indicator" id="dotsContainer"&gt;&lt;/div&gt;
+      &lt;div class="slide-counter" id="slideCounter"&gt;1 / 1&lt;/div&gt;
+      &lt;div class="tap-hint"&gt;المس الشاشة للعودة إلى المنيو&lt;/div&gt;
+    &lt;/footer&gt;
+  &lt;/div&gt;
+
+  &lt;script&gt;
+    // قائمة الأصناف: يمكنك إضافة أو تعديل الأصناف والصور والأسعار هنا بسهولة
+    const menuItems = [
+      {
+        category: "شوربات",
+        name: "شوربة المشروم",
+        price: "RM 18.00",
+        image: "https://images.unsplash.com/photo-1547592166-23ac45744acd?auto=format&amp;fit=crop&amp;w=1400&amp;q=85"
+      },
+      {
+        category: "شوربات",
+        name: "شوربة اللحم",
+        price: "RM 22.00",
+        image: "https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&amp;fit=crop&amp;w=1400&amp;q=85"
+      },
+      {
+        category: "مقبلات مكسيكية",
+        name: "ناتشوز سوبريم",
+        price: "RM 24.00",
+        image: "https://images.unsplash.com/photo-1513456852971-30c0b8199d4d?auto=format&amp;fit=crop&amp;w=1400&amp;q=85"
+      },
+      {
+        category: "أطباق إيطالية",
+        name: "بيتزا مارغريتا",
+        price: "RM 28.00",
+        image: "https://images.unsplash.com/photo-1574071318508-1cdbab80d002?auto=format&amp;fit=crop&amp;w=1400&amp;q=85"
+      },
+      {
+        category: "تاكو وفاهيتا",
+        name: "تاكو اللحم المشوي",
+        price: "RM 26.00",
+        image: "https://images.unsplash.com/photo-1551504734-5ee1c4a1479b?auto=format&amp;fit=crop&amp;w=1400&amp;q=85"
+      },
+      {
+        category: "باستا",
+        name: "فيتوتشيني ألفريدو",
+        price: "RM 29.00",
+        image: "https://images.unsplash.com/photo-1645112411341-6c4fd023714a?auto=format&amp;fit=crop&amp;w=1400&amp;q=85"
+      }
     ];
 
-    let currentOrder = [];
-    let orders = [];
+    const SLIDE_INTERVAL_MS = 5000; // مدة عرض كل شريحة بالملي ثانية (5 ثوانٍ)
+    const MAX_VISIBLE_DOTS = 10;    // أقصى عدد نقاط ظاهر في المؤشر
 
-    function switchTab(tabId, btnEl) {
-      document.querySelectorAll(".section").forEach((s) => s.classList.remove("active"));
-      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
-      document.getElementById(tabId).classList.add("active");
-      if (btnEl) btnEl.classList.add("active");
-      renderAdminMenu();
-    }
+    let currentIndex = 0;
+    let activeLayer = 'A';
+    let slideTimer = null;
 
-    function renderTables() {
-      const grid = document.getElementById("tablesGrid");
-      grid.innerHTML = "";
-      tables.forEach((tbl) => {
-        const hasActiveOrder = orders.some((o) => o.table === tbl && o.status !== "Paid");
-        const box = document.createElement("div");
-        box.className = `table-box ${selectedTable === tbl ? "selected" : ""} ${hasActiveOrder ? "busy" : ""}`;
-        box.innerHTML = `
-          <div style="font-weight:700;">${tbl}</div>
-          <span class="badge ${hasActiveOrder ? "busy" : "free"}">${hasActiveOrder ? "Occupied" : "Available"}</span>
-        `;
-        box.onclick = () => {
-          selectedTable = tbl;
-          document.getElementById("selectedTableLabel").textContent = tbl;
-          renderTables();
-        };
-        grid.appendChild(box);
-      });
-    }
+    const bgLayerA = document.getElementById('bgLayerA');
+    const bgLayerB = document.getElementById('bgLayerB');
+    const dishInfo = document.getElementById('dishInfo');
+    const dishCategory = document.getElementById('dishCategory');
+    const dishName = document.getElementById('dishName');
+    const dishPrice = document.getElementById('dishPrice');
+    const dotsContainer = document.getElementById('dotsContainer');
+    const slideCounter = document.getElementById('slideCounter');
+    const showcase = document.getElementById('showcase');
 
-    function renderCategories() {
-      const bar = document.getElementById("catsBar");
-      bar.innerHTML = "";
-      categories.forEach((cat) => {
-        const btn = document.createElement("button");
-        btn.className = `cat-btn ${selectedCategory === cat ? "active" : ""}`;
-        btn.textContent = cat;
-        btn.onclick = () => {
-          selectedCategory = cat;
-          renderCategories();
-          renderMenu();
-        };
-        bar.appendChild(btn);
-      });
-    }
+    // إنشاء نقاط المؤشر السفلي
+    function renderDots() {
+      dotsContainer.innerHTML = '';
+      const total = menuItems.length;
+      const dotCount = Math.min(total, MAX_VISIBLE_DOTS);
+      const activeDotIndex = total &lt;= MAX_VISIBLE_DOTS
+        ? currentIndex
+        : Math.floor((currentIndex / total) * MAX_VISIBLE_DOTS);
 
-    function renderMenu() {
-      const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
-      const list = document.getElementById("menuList");
-      list.innerHTML = "";
-
-      const filtered = menuItems.filter((item) => {
-        const matchCat = selectedCategory === "All" || item.category === selectedCategory;
-        const matchSearch = !q || item.name.toLowerCase().includes(q) || item.category.toLowerCase().includes(q);
-        return matchCat && matchSearch;
-      });
-
-      if (filtered.length === 0) {
-        list.innerHTML = `<div class="sub">No matching menu items found.</div>`;
-        return;
+      for (let i = 0; i &lt; dotCount; i++) {
+        const dot = document.createElement('span');
+        dot.className = 'dot' + (i === activeDotIndex ? ' active' : '');
+        dotsContainer.appendChild(dot);
       }
-
-      filtered.forEach((item) => {
-        const row = document.createElement("div");
-        row.className = "menu-item";
-        row.innerHTML = `
-          <div>
-            <div style="font-weight:700;">${item.name}</div>
-            <div class="sub">${item.category}</div>
-            <div class="price">RM ${Number(item.price).toFixed(2)}</div>
-          </div>
-          <button class="btn-add" onclick="addToCart(${item.id})">+ Add</button>
-        `;
-        list.appendChild(row);
-      });
     }
 
-    function addToCart(id) {
-      const item = menuItems.find((m) => m.id === id);
-      if (!item) return;
-      const existing = currentOrder.find((c) => c.id === id);
-      if (existing) {
-        existing.qty += 1;
-      } else {
-        currentOrder.push({ ...item, qty: 1 });
-      }
-      renderCart();
-    }
+    // تحديث الشريحة المعروضة
+    function showSlide(index, immediate = false) {
+      const item = menuItems[index];
+      const nextLayer = activeLayer === 'A' ? bgLayerB : bgLayerA;
+      const prevLayer = activeLayer === 'A' ? bgLayerA : bgLayerB;
 
-    function changeQty(id, delta) {
-      const idx = currentOrder.findIndex((c) => c.id === id);
-      if (idx === -1) return;
-      currentOrder[idx].qty += delta;
-      if (currentOrder[idx].qty <= 0) {
-        currentOrder.splice(idx, 1);
-      }
-      renderCart();
-    }
+      // تجهيز الصورة الجديدة وإعادة تشغيل حركة Ken Burns
+      nextLayer.style.backgroundImage = `url('${item.image}')`;
+      nextLayer.classList.remove('active');
+      void nextLayer.offsetWidth; // إجبار المتصفح على إعادة ضبط الأنيميشن
+      nextLayer.classList.add('active');
+      prevLayer.classList.remove('active');
+      activeLayer = activeLayer === 'A' ? 'B' : 'A';
 
-    function getTotals() {
-      const subtotal = currentOrder.reduce((sum, item) => sum + item.price * item.qty, 0);
-      const taxRate = Math.max(0, parseFloat(document.getElementById("taxInput").value) || 0);
-      const taxAmount = (subtotal * taxRate) / 100;
-      const discount = Math.max(0, parseFloat(document.getElementById("discountInput").value) || 0);
-      const total = Math.max(0, subtotal + taxAmount - discount);
-      return { subtotal, taxRate, taxAmount, discount, total };
-    }
-
-    function renderCart() {
-      const container = document.getElementById("cartItems");
-      if (currentOrder.length === 0) {
-        container.innerHTML = `<div class="sub">Cart is currently empty.</div>`;
-      } else {
-        container.innerHTML = "";
-        currentOrder.forEach((item) => {
-          const div = document.createElement("div");
-          div.className = "cart-row";
-          div.innerHTML = `
-            <div>
-              <strong>${item.name}</strong><br/>
-              <span class="sub">RM ${(item.price * item.qty).toFixed(2)}</span>
-            </div>
-            <div class="qty-controls">
-              <button class="btn-red" onclick="changeQty(${item.id}, -1)">-</button>
-              <span>${item.qty}</span>
-              <button class="btn-add" onclick="changeQty(${item.id}, 1)">+</button>
-            </div>
-          `;
-          container.appendChild(div);
-        });
-      }
-
-      const { subtotal, taxAmount, discount, total } = getTotals();
-      document.getElementById("totalsBreakdown").innerHTML = `
-        Subtotal: <strong>RM ${subtotal.toFixed(2)}</strong><br/>
-        Tax / Service: <strong>RM ${taxAmount.toFixed(2)}</strong> | Discount: <strong>RM ${discount.toFixed(2)}</strong><br/>
-        <span style="color:var(--gold); font-size:1.05rem;">Grand Total: <strong>RM ${total.toFixed(2)}</strong></span>
-      `;
-    }
-
-    function submitOrder() {
-      if (currentOrder.length === 0) {
-        alert("Please add at least one item before submitting the order.");
-        return;
-      }
-
-      const { subtotal, taxAmount, discount, total } = getTotals();
-      const paymentMethod = document.getElementById("paymentMethod").value;
-      const notes = document.getElementById("orderNotes").value.trim();
-
-      const orderData = {
-        id: "ORD-" + Date.now(),
-        table: selectedTable,
-        items: [...currentOrder],
-        notes,
-        subtotal,
-        taxAmount,
-        discount,
-        total,
-        paymentMethod,
-        status: "New",
-        createdAt: new Date().toLocaleString("en-US")
+      const applyText = () =&gt; {
+        dishCategory.textContent = item.category;
+        dishName.textContent = item.name;
+        dishPrice.textContent = item.price;
+        slideCounter.textContent = `${index + 1} / ${menuItems.length}`;
+        renderDots();
+        dishInfo.classList.remove('fade-out');
       };
 
-      const onSuccess = () => {
-        orders.unshift(orderData);
-        currentOrder = [];
-        document.getElementById("orderNotes").value = "";
-        document.getElementById("discountInput").value = "0";
-        renderCart();
-        renderTables();
-        renderOrders();
-        renderReports();
-        showReceipt(orderData);
-        alert("Order submitted and cart cleared successfully!");
-      };
-
-      if (database) {
-        database.ref("orders").push(orderData).then(onSuccess).catch(() => onSuccess());
+      if (immediate) {
+        applyText();
       } else {
-        onSuccess();
+        dishInfo.classList.add('fade-out');
+        setTimeout(applyText, 300);
       }
     }
 
-    function markPaid(orderId) {
-      const target = orders.find((o) => o.id === orderId);
-      if (!target) return;
-      target.status = "Paid";
-      renderTables();
-      renderOrders();
-      renderReports();
-      showReceipt(target);
+    function nextSlide() {
+      currentIndex = (currentIndex + 1) % menuItems.length;
+      showSlide(currentIndex);
     }
 
-    function showReceipt(order) {
-      const rows = order.items
-        .map((i) => `<div>${i.name} × ${i.qty} — RM ${(i.price * i.qty).toFixed(2)}</div>`)
-        .join("");
-
-      document.getElementById("receiptContent").innerHTML = `
-        <div><strong>Order ID:</strong> ${order.id}</div>
-        <div><strong>Date:</strong> ${order.createdAt}</div>
-        <div><strong>Location:</strong> ${order.table}</div>
-        <div><strong>Payment:</strong> ${order.paymentMethod}</div>
-        <div><strong>Status:</strong> ${order.status}</div>
-        ${order.notes ? `<div><strong>Notes:</strong> ${order.notes}</div>` : ""}
-        <hr style="margin:8px 0;" />
-        ${rows}
-        <hr style="margin:8px 0;" />
-        <div>Subtotal: RM ${Number(order.subtotal || 0).toFixed(2)}</div>
-        <div>Tax / Service: RM ${Number(order.taxAmount || 0).toFixed(2)}</div>
-        <div>Discount: RM ${Number(order.discount || 0).toFixed(2)}</div>
-        <div style="margin-top:6px;"><strong>Grand Total: RM ${Number(order.total || 0).toFixed(2)}</strong></div>
-      `;
+    function startAutoPlay() {
+      stopAutoPlay();
+      slideTimer = setInterval(nextSlide, SLIDE_INTERVAL_MS);
     }
 
-    function renderOrders() {
-      const list = document.getElementById("ordersList");
-      if (orders.length === 0) {
-        list.innerHTML = `<div class="sub">No orders yet.</div>`;
-        return;
+    function stopAutoPlay() {
+      if (slideTimer) {
+        clearInterval(slideTimer);
+        slideTimer = null;
       }
-
-      list.innerHTML = "";
-      orders.forEach((o) => {
-        const card = document.createElement("div");
-        card.className = "order-card";
-        card.innerHTML = `
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-            <div>
-              <strong>${o.table}</strong> — <span class="price">RM ${Number(o.total).toFixed(2)}</span><br/>
-              <span class="sub">${o.paymentMethod} | Status: ${o.status}</span>
-            </div>
-            <div style="display:flex; gap:6px;">
-              <button class="btn-blue" onclick='showReceipt(${JSON.stringify(o).replace(/'/g, "&apos;")})'>Receipt</button>
-              ${o.status !== "Paid" ? `<button class="btn-green" onclick="markPaid('${o.id}')">Mark Paid</button>` : ""}
-            </div>
-          </div>
-        `;
-        list.appendChild(card);
-      });
     }
 
-    function renderReports() {
-      const totalSales = orders.reduce((sum, o) => sum + Number(o.total || 0), 0);
-      const paidCount = orders.filter((o) => o.status === "Paid").length;
-      const cashSales = orders
-        .filter((o) => o.paymentMethod === "Cash")
-        .reduce((sum, o) => sum + Number(o.total || 0), 0);
-      const digitalSales = totalSales - cashSales;
+    // عند لمس الشاشة: الانتقال إلى صفحة المنيو الرئيسية أو إظهار تنبيه
+    showcase.addEventListener('click', () =&gt; {
+      // استبدل الرابط أدناه برابط صفحة المنيو في موقعك على GitHub إذا أردت التحويل المباشر
+      // window.location.href = 'menu.html';
+      nextSlide();
+      startAutoPlay();
+    });
 
-      document.getElementById("statSales").textContent = `RM ${totalSales.toFixed(2)}`;
-      document.getElementById("statOrders").textContent = orders.length;
-      document.getElementById("statPaid").textContent = paidCount;
-      document.getElementById("statMethods").textContent = `Cash: RM ${cashSales.toFixed(2)} | Digital: RM ${digitalSales.toFixed(2)}`;
-    }
+    // تحميل مسبق للصور لتجنب أي تأخير أثناء العرض
+    menuItems.forEach(item =&gt; {
+      const img = new Image();
+      img.src = item.image;
+    });
 
-    function addMenuItem() {
-      const name = document.getElementById("newItemName").value.trim();
-      const category = document.getElementById("newItemCat").value;
-      const price = parseFloat(document.getElementById("newItemPrice").value);
-      if (!name || isNaN(price) || price <= 0) {
-        alert("Please enter a valid item name and price.");
-        return;
-      }
-      menuItems.push({ id: Date.now(), name, category, price });
-      document.getElementById("newItemName").value = "";
-      document.getElementById("newItemPrice").value = "";
-      renderMenu();
-      renderAdminMenu();
-      alert("Item added to menu.");
-    }
-
-    function deleteMenuItem(id) {
-      menuItems = menuItems.filter((item) => item.id !== id);
-      renderMenu();
-      renderAdminMenu();
-    }
-
-    function renderAdminMenu() {
-      const box = document.getElementById("adminMenuList");
-      if (!box) return;
-      box.innerHTML = "";
-      menuItems.forEach((item) => {
-        const row = document.createElement("div");
-        row.className = "menu-item";
-        row.innerHTML = `
-          <div>
-            <strong>${item.name}</strong> <span class="sub">(${item.category})</span><br/>
-            <span class="price">RM ${Number(item.price).toFixed(2)}</span>
-          </div>
-          <button class="btn-red" onclick="deleteMenuItem(${item.id})">Delete</button>
-        `;
-        box.appendChild(row);
-      });
-    }
-
-    renderTables();
-    renderCategories();
-    renderMenu();
-    renderCart();
-    renderOrders();
-    renderReports();
-    renderAdminMenu();
-  </script>
-</body>
-</html>
+    // بدء العرض
+    showSlide(0, true);
+    startAutoPlay();
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
