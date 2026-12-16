@@ -323,10 +323,10 @@
       gap: 8px;
     }
 
-    /* ================= شاشة اختيار الأصناف (التصنيفات + المنيو) ================= */
+    /* ================= شاشة اختيار الأصناف ================= */
     .menu-picker-body {
       display: grid;
-      grid-template-columns: 1fr 170px;
+      grid-template-columns: 1fr 175px;
       flex: 1;
       overflow: hidden;
     }
@@ -825,7 +825,14 @@
       tortillas: "https://images.unsplash.com/photo-1565299585323-38d6b0865b47?auto=format&fit=crop&w=800&q=80",
       tacos: "https://images.unsplash.com/photo-1551504734-5ee1c4a1479b?auto=format&fit=crop&w=800&q=80",
       pasta: "https://images.unsplash.com/photo-1645112411341-6c4fd023714a?auto=format&fit=crop&w=800&q=80",
-      pizza: "https://images.unsplash.com/photo-1574071318508-1cdbab80d002?auto=format&fit=crop&w=800&q=80"
+      pizza: "https://images.unsplash.com/photo-1574071318508-1cdbab80d002?auto=format&fit=crop&w=800&q=80",
+      grilled: "https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=80",
+      burger: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=800&q=80",
+      rice: "https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=800&q=80",
+      sandwich: "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?auto=format&fit=crop&w=800&q=80",
+      arabian: "https://images.unsplash.com/photo-1541518763669-27fef04b14ea?auto=format&fit=crop&w=800&q=80",
+      dessert: "https://images.unsplash.com/photo-1551024601-bec78aea704b?auto=format&fit=crop&w=800&q=80",
+      drinks: "https://images.unsplash.com/photo-1544145945-f90425340c7e?auto=format&fit=crop&w=800&q=80"
     };
 
     const defaultMenu = [
@@ -866,7 +873,7 @@
       { id: 407, code: "407", category: "Antipasti", name: "Bruschetta Aglio", price: 16.00, image: imgs.antipasti },
       { id: 409, code: "409", category: "Antipasti", name: "Guacamole", price: 16.00, image: imgs.antipasti },
 
-      // Tortillas (Quesadillas, Burritos, Enchilada, Sizzling Fajita)
+      // Tortillas
       { id: 701, code: "701", category: "Tortillas", name: "Quesadilla Chicken", price: 30.00, image: imgs.tortillas },
       { id: 702, code: "702", category: "Tortillas", name: "Quesadilla Beef", price: 36.00, image: imgs.tortillas },
       { id: 703, code: "703", category: "Tortillas", name: "Quesadilla Prawn", price: 34.00, image: imgs.tortillas },
@@ -918,7 +925,117 @@
       { id: 905, code: "905", category: "Pizza", name: "Bolognese", price: 44.00, image: imgs.pizza },
       { id: 906, code: "906", category: "Pizza", name: "Tonno", price: 36.00, image: imgs.pizza },
       { id: 909, code: "909", category: "Pizza", name: "Mexicano", price: 42.00, image: imgs.pizza },
-      { id: 910, code: "910", category: "Pizza", name: "Salami", price: 42.00, image: imgs.pizza }
+      { id: 910, code: "910", category: "Pizza", name: "Salami", price: 42.00, image: imgs.pizza },
+
+      // Grilled
+      { id: 1201, code: "1201", category: "Grilled", name: "Grilled Salmon", price: 55.00, image: imgs.grilled },
+      { id: 1202, code: "1202", category: "Grilled", name: "Roasted Lamb Shank", price: 55.00, image: imgs.grilled },
+      { id: 1203, code: "1203", category: "Grilled", name: "Lamb Rack (4 Ribs)", price: 65.00, image: imgs.grilled },
+      { id: 1204, code: "1204", category: "Grilled", name: "Grilled Chicken (1/2 Chicken)", price: 26.00, image: imgs.grilled },
+      { id: 1205, code: "1205", category: "Grilled", name: "Rib Eye Steak", price: 68.00, image: imgs.grilled },
+
+      // Burger
+      { id: 1101, code: "1101", category: "Burger", name: "Smashed Beef Burger", price: 28.00, image: imgs.burger },
+      { id: 1102, code: "1102", category: "Burger", name: "Ribeye Steak Beef Burger", price: 0.00, image: imgs.burger },
+
+      // Rice
+      { id: 1301, code: "1301", category: "Rice", name: "Mandi Chicken (1/4 Chicken)", price: 18.00, image: imgs.rice },
+      { id: 1302, code: "1302", category: "Rice", name: "Mandi Chicken (1/2 Chicken)", price: 34.00, image: imgs.rice },
+      { id: 1303, code: "1303", category: "Rice", name: "Mandi Lamb", price: 29.00, image: imgs.rice },
+      { id: 1304, code: "1304", category: "Rice", name: "Kabsa Chicken (1/4 Chicken)", price: 18.00, image: imgs.rice },
+      { id: 1305, code: "1305", category: "Rice", name: "Kabsa Chicken (1/2 Chicken)", price: 33.00, image: imgs.rice },
+      { id: 1306, code: "1306", category: "Rice", name: "Kabsa Lamb", price: 29.00, image: imgs.rice },
+
+      // Sandwich
+      { id: 1401, code: "1401", category: "Sandwich", name: "Shawarma Chicken", price: 14.00, image: imgs.sandwich },
+      { id: 1402, code: "1402", category: "Sandwich", name: "Shawarma Lamb", price: 18.00, image: imgs.sandwich },
+      { id: 1403, code: "1403", category: "Sandwich", name: "Premium Beef NZ Sandwich", price: 28.00, image: imgs.sandwich },
+      { id: 1404, code: "1404", category: "Sandwich", name: "Meat Sandwich", price: 15.00, image: imgs.sandwich },
+      { id: 1405, code: "1405", category: "Sandwich", name: "Combo Add (Drink & Fries)", price: 6.00, image: imgs.sandwich },
+
+      // Arabian Appetizers
+      { id: 1501, code: "1501", category: "Arabian Appetizers", name: "Stuffed Vine Leaves (Warak Enab 4 Pcs)", price: 13.00, image: imgs.arabian },
+      { id: 1502, code: "1502", category: "Arabian Appetizers", name: "Hummus", price: 11.00, image: imgs.arabian },
+      { id: 1503, code: "1503", category: "Arabian Appetizers", name: "Hummus + Minced Meat", price: 18.00, image: imgs.arabian },
+      { id: 1504, code: "1504", category: "Arabian Appetizers", name: "Hummus + Beef", price: 19.00, image: imgs.arabian },
+      { id: 1505, code: "1505", category: "Arabian Appetizers", name: "Hummus + Lamb", price: 21.00, image: imgs.arabian },
+      { id: 1506, code: "1506", category: "Arabian Appetizers", name: "Hummus + Chicken", price: 16.00, image: imgs.arabian },
+      { id: 1507, code: "1507", category: "Arabian Appetizers", name: "Foul Medammas", price: 11.00, image: imgs.arabian },
+      { id: 1508, code: "1508", category: "Arabian Appetizers", name: "Falafel", price: 12.00, image: imgs.arabian },
+      { id: 1509, code: "1509", category: "Arabian Appetizers", name: "Sambousek Lahmeh", price: 12.00, image: imgs.arabian },
+      { id: 1510, code: "1510", category: "Arabian Appetizers", name: "Arabian Mezze Platter", price: 38.00, image: imgs.arabian },
+
+      // Dessert
+      { id: 2301, code: "2301", category: "Dessert", name: "Classic Kunafa (Cream)", price: 12.00, image: imgs.dessert },
+      { id: 2302, code: "2302", category: "Dessert", name: "Classic Kunafa (Cheese)", price: 24.00, image: imgs.dessert },
+      { id: 2303, code: "2303", category: "Dessert", name: "Topping Kunafa (Cream)", price: 17.00, image: imgs.dessert },
+      { id: 2304, code: "2304", category: "Dessert", name: "Topping Kunafa (Cheese)", price: 29.00, image: imgs.dessert },
+      { id: 2305, code: "2305", category: "Dessert", name: "Special Damas Kunafa (Cream)", price: 22.00, image: imgs.dessert },
+      { id: 2306, code: "2306", category: "Dessert", name: "Special Damas Kunafa (Cheese)", price: 34.00, image: imgs.dessert },
+      { id: 2307, code: "2307", category: "Dessert", name: "Baklawa (5 Pcs)", price: 15.00, image: imgs.dessert },
+      { id: 2308, code: "2308", category: "Dessert", name: "Cream Caramel", price: 8.00, image: imgs.dessert },
+      { id: 2309, code: "2309", category: "Dessert", name: "Dessert Normal", price: 18.00, image: imgs.dessert },
+      { id: 2310, code: "2310", category: "Dessert", name: "Dessert Special", price: 38.00, image: imgs.dessert },
+
+      // Drinks - Tea & Coffee & Herbal
+      { id: 1901, code: "1901", category: "Drinks", name: "Arabic Tea Mint Cup", price: 5.00, image: imgs.drinks },
+      { id: 1902, code: "1902", category: "Drinks", name: "Arabic Tea Mint Pot", price: 16.00, image: imgs.drinks },
+      { id: 1903, code: "1903", category: "Drinks", name: "Turkish Coffee", price: 7.00, image: imgs.drinks },
+      { id: 1904, code: "1904", category: "Drinks", name: "Adani Tea Cup", price: 6.00, image: imgs.drinks },
+      { id: 1905, code: "1905", category: "Drinks", name: "Adani Tea Pot", price: 18.00, image: imgs.drinks },
+      { id: 1906, code: "1906", category: "Drinks", name: "Cappucino (Arabic)", price: 7.00, image: imgs.drinks },
+      { id: 1907, code: "1907", category: "Drinks", name: "Hot Milo", price: 6.00, image: imgs.drinks },
+      { id: 1908, code: "1908", category: "Drinks", name: "Espresso", price: 8.00, image: imgs.drinks },
+      { id: 1909, code: "1909", category: "Drinks", name: "Coffee", price: 9.00, image: imgs.drinks },
+      { id: 1910, code: "1910", category: "Drinks", name: "Americano", price: 9.00, image: imgs.drinks },
+      { id: 1911, code: "1911", category: "Drinks", name: "Cappucino", price: 12.00, image: imgs.drinks },
+      { id: 1912, code: "1912", category: "Drinks", name: "Latte Macchiato", price: 12.00, image: imgs.drinks },
+      { id: 1913, code: "1913", category: "Drinks", name: "Cafe Au Lait", price: 11.00, image: imgs.drinks },
+      { id: 1914, code: "1914", category: "Drinks", name: "Caffe Crema", price: 11.00, image: imgs.drinks },
+      { id: 1915, code: "1915", category: "Drinks", name: "Ristretto", price: 10.00, image: imgs.drinks },
+      { id: 1916, code: "1916", category: "Drinks", name: "Milk Froth", price: 12.00, image: imgs.drinks },
+      { id: 1917, code: "1917", category: "Drinks", name: "Hot Chocolate", price: 9.00, image: imgs.drinks },
+      { id: 1918, code: "1918", category: "Drinks", name: "Blueberry (Hot/Cold)", price: 7.00, image: imgs.drinks },
+      { id: 1919, code: "1919", category: "Drinks", name: "Strawberry (Hot/Cold)", price: 7.00, image: imgs.drinks },
+      { id: 1920, code: "1920", category: "Drinks", name: "Mango (Hot/Cold)", price: 7.00, image: imgs.drinks },
+      { id: 1921, code: "1921", category: "Drinks", name: "Kiwi (Hot/Cold)", price: 7.00, image: imgs.drinks },
+      { id: 1922, code: "1922", category: "Drinks", name: "Iced Lemon Tea", price: 6.00, image: imgs.drinks },
+      { id: 1923, code: "1923", category: "Drinks", name: "Passion Fruit Tea", price: 7.00, image: imgs.drinks },
+      { id: 1924, code: "1924", category: "Drinks", name: "Peach Tea", price: 7.00, image: imgs.drinks },
+      { id: 1925, code: "1925", category: "Drinks", name: "Raspberry Tea", price: 7.00, image: imgs.drinks },
+      { id: 1926, code: "1926", category: "Drinks", name: "Green Tea Traditional", price: 5.00, image: imgs.drinks },
+      { id: 1927, code: "1927", category: "Drinks", name: "English Breakfast Robust", price: 5.00, image: imgs.drinks },
+      { id: 1928, code: "1928", category: "Drinks", name: "Chamomile Calming", price: 6.00, image: imgs.drinks },
+      { id: 1929, code: "1929", category: "Drinks", name: "Mint Herbal", price: 5.00, image: imgs.drinks },
+      { id: 1930, code: "1930", category: "Drinks", name: "Lemon Ginger", price: 5.00, image: imgs.drinks },
+
+      // Drinks - Water, Fresh Juices, Barbican, Milkshake, Mocktails
+      { id: 2001, code: "2001", category: "Drinks", name: "Mineral Water Local", price: 4.00, image: imgs.drinks },
+      { id: 2002, code: "2002", category: "Drinks", name: "Fresh Juice Watermelon", price: 10.00, image: imgs.drinks },
+      { id: 2003, code: "2003", category: "Drinks", name: "Fresh Juice Orange", price: 10.00, image: imgs.drinks },
+      { id: 2004, code: "2004", category: "Drinks", name: "Fresh Juice Apple", price: 10.00, image: imgs.drinks },
+      { id: 2005, code: "2005", category: "Drinks", name: "Fresh Juice Mango", price: 11.00, image: imgs.drinks },
+      { id: 2006, code: "2006", category: "Drinks", name: "Fresh Juice Avocado", price: 18.00, image: imgs.drinks },
+      { id: 2007, code: "2007", category: "Drinks", name: "Fresh Juice Pineapple", price: 10.00, image: imgs.drinks },
+      { id: 2008, code: "2008", category: "Drinks", name: "Barbican Apple", price: 8.00, image: imgs.drinks },
+      { id: 2009, code: "2009", category: "Drinks", name: "Barbican Peach", price: 8.00, image: imgs.drinks },
+      { id: 2010, code: "2010", category: "Drinks", name: "Barbican Raspberry", price: 8.00, image: imgs.drinks },
+      { id: 2011, code: "2011", category: "Drinks", name: "Barbican Strawberry Pineapple", price: 8.00, image: imgs.drinks },
+      { id: 2012, code: "2012", category: "Drinks", name: "Barbican Pomegranate Lemon", price: 8.00, image: imgs.drinks },
+      { id: 2013, code: "2013", category: "Drinks", name: "Vanilla Milkshake", price: 16.00, image: imgs.drinks },
+      { id: 2014, code: "2014", category: "Drinks", name: "Chocolate Milkshake", price: 16.00, image: imgs.drinks },
+      { id: 2015, code: "2015", category: "Drinks", name: "Strawberry Milkshake", price: 16.00, image: imgs.drinks },
+      { id: 2016, code: "2016", category: "Drinks", name: "Mango Milkshake", price: 16.00, image: imgs.drinks },
+      { id: 2017, code: "2017", category: "Drinks", name: "Date Honey Milkshake", price: 16.00, image: imgs.drinks },
+      { id: 2018, code: "2018", category: "Drinks", name: "Mint Classic Mojito", price: 14.00, image: imgs.drinks },
+      { id: 2019, code: "2019", category: "Drinks", name: "Mango Mojito", price: 14.00, image: imgs.drinks },
+      { id: 2020, code: "2020", category: "Drinks", name: "Blue Ocean Mojito", price: 16.00, image: imgs.drinks },
+      { id: 2021, code: "2021", category: "Drinks", name: "Strawberry Mojito", price: 16.00, image: imgs.drinks },
+      { id: 2022, code: "2022", category: "Drinks", name: "Green Apple Tonic Mojito", price: 14.00, image: imgs.drinks },
+      { id: 2023, code: "2023", category: "Drinks", name: "Grapefruit Mojito", price: 15.00, image: imgs.drinks },
+      { id: 2024, code: "2024", category: "Drinks", name: "Orange Mojito", price: 14.00, image: imgs.drinks },
+      { id: 2025, code: "2025", category: "Drinks", name: "Watermelon Mojito", price: 15.00, image: imgs.drinks },
+      { id: 2026, code: "2026", category: "Drinks", name: "Blueberry Mojito", price: 16.00, image: imgs.drinks }
     ];
 
     function buildDefaultTables() {
@@ -932,7 +1049,7 @@
       return list;
     }
 
-    let state = JSON.parse(localStorage.getItem('lafamilia_pos_v5')) || {
+    let state = JSON.parse(localStorage.getItem('lafamilia_pos_v6')) || {
       password: "1234",
       menu: defaultMenu,
       tables: buildDefaultTables(),
@@ -953,7 +1070,7 @@
     let pendingTab = null;
 
     function saveState() {
-      localStorage.setItem('lafamilia_pos_v5', JSON.stringify(state));
+      localStorage.setItem('lafamilia_pos_v6', JSON.stringify(state));
     }
 
     /* ================= شاشة العرض المتحركة ================= */
