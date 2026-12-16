@@ -39,6 +39,10 @@
       overflow-x: hidden;
     }
 
+    body.customer-mode {
+      padding-bottom: 30px;
+    }
+
     /* ================= 1. شاشة العرض المتحركة ================= */
     #showcaseScreen {
       position: fixed;
@@ -201,9 +205,10 @@
     .btn-sm { padding: 6px 10px; font-size: 12px; }
     .btn-danger { background: var(--danger); color: #fff; }
     .btn-success { background: var(--success); color: #fff; }
+    .btn-warning { background: var(--warning); color: #000; }
     .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
 
-    /* ================= بطاقات الطاولات (20 طاولة + 10 تيك أواي) ================= */
+    /* ================= بطاقات الطاولات ================= */
     .sub-title {
       font-size: 15px;
       color: var(--gold);
@@ -420,9 +425,38 @@
       padding: 16px;
     }
 
+    .kitchen-card.ready {
+      border-right-color: var(--success);
+    }
+
     table { width: 100%; border-collapse: collapse; }
-    th, td { padding: 10px; text-align: right; border-bottom: 1px solid var(--border); font-size: 13px; }
+    th, td { padding: 10px; text-align: right; border-bottom: 1px solid var(--border); font-size: 13px; vertical-align: middle; }
     th { color: var(--muted); }
+
+    .menu-thumb {
+      width: 48px;
+      height: 48px;
+      border-radius: 8px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+    }
+
+    .row-hidden {
+      opacity: 0.48;
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .status-pill {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 99px;
+    }
+    .pill-active { background: rgba(48, 164, 108, 0.18); color: #30a46c; }
+    .pill-hidden { background: rgba(229, 72, 77, 0.2); color: #ff7b7f; }
+    .pill-prep { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+    .pill-ready { background: rgba(48, 164, 108, 0.22); color: #4ade80; }
 
     .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
     .form-group { margin-bottom: 12px; }
@@ -447,6 +481,61 @@
       margin-bottom: 10px;
     }
 
+    /* ================= واجهة الزبون المستقلة عبر QR ================= */
+    #customerPortal {
+      display: none;
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+    #customerPortal.active {
+      display: block;
+    }
+
+    .customer-banner {
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.18), rgba(30, 30, 36, 0.95));
+      border: 1px solid var(--gold);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .customer-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .customer-tab-btn {
+      flex: 1;
+      padding: 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .customer-tab-btn.active {
+      background: var(--gold);
+      color: #000;
+      border-color: var(--gold);
+    }
+
+    .customer-menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
     /* QR */
     .qr-card {
       background: #fff;
@@ -457,7 +546,7 @@
     }
     .qr-card img { width: 145px; height: 145px; margin: 8px auto; display: block; }
 
-    /* Password Modal */
+    /* Modals */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -475,7 +564,7 @@
       border-radius: 14px;
       padding: 24px;
       width: 100%;
-      max-width: 360px;
+      max-width: 400px;
       text-align: center;
     }
 
@@ -552,13 +641,76 @@
   <header class="app-header">
     <div class="brand">
       <h1>MEXITALIA</h1>
-      <p>نظام إدارة المطعم والكاشير</p>
+      <p id="headerSubtitle">نظام إدارة المطعم والكاشير</p>
     </div>
-    <button class="btn btn-outline btn-sm" onclick="openShowcase()">شاشة العرض</button>
+    <button class="btn btn-outline btn-sm" id="showcaseBtn" onclick="openShowcase()">شاشة العرض</button>
   </header>
 
-  <!-- ================= 3. الأقسام الرئيسية ================= -->
-  <main>
+  <!-- ================= 3. واجهة الزبون المستقلة (عند مسح QR الطاولة) ================= -->
+  <div id="customerPortal">
+    <div class="customer-banner">
+      <div>
+        <div style="font-size:12px; color:var(--gold);">أهلاً بك في MEXITALIA</div>
+        <h2 id="custTableTitle" style="font-size:22px; margin-top:2px;">طاولة 1</h2>
+      </div>
+      <div style="text-align:left;">
+        <div style="font-size:11px; color:var(--muted);">إجمالي الفاتورة الحالية</div>
+        <div id="custGrandTotal" style="font-size:20px; font-weight:800; color:var(--gold);">RM 0.00</div>
+      </div>
+    </div>
+
+    <div class="customer-tabs">
+      <button class="customer-tab-btn active" id="custTabMenuBtn" onclick="switchCustomerTab('menu')">📋 المنيو والطلب</button>
+      <button class="customer-tab-btn" id="custTabOrderBtn" onclick="switchCustomerTab('order')">🧾 متابعة طلبي والفاتورة (<span id="custOrderCount">0</span>)</button>
+    </div>
+
+    <!-- تبويب المنيو وإضافة الأصناف -->
+    <div id="custMenuSection">
+      <div style="display:flex; gap:8px; overflow-x:auto; padding-bottom:8px;" id="custCategoryBar"></div>
+      <div class="customer-menu-grid" id="custMenuGrid"></div>
+
+      <div class="card" style="margin-top:18px;">
+        <h3 style="color:var(--gold); font-size:16px; margin-bottom:10px;">سلة الطلب الحالية</h3>
+        <div id="custCartList"></div>
+
+        <div class="form-group" style="margin-top:12px;">
+          <label>ملاحظات أو تفاصيل إضافية للطلب (اختياري)</label>
+          <input type="text" id="custOrderNotes" class="form-control" placeholder="مثال: بدون صوص حار، زيادة جبن، معاً...">
+        </div>
+
+        <div style="display:flex; justify-content:space-between; font-size:18px; font-weight:800; color:var(--gold); margin:12px 0;">
+          <span>مجموع السلة:</span>
+          <span id="custCartTotal">RM 0.00</span>
+        </div>
+
+        <button class="btn btn-success" style="width:100%; padding:12px; font-size:15px;" onclick="submitCustomerOrder()">
+          إرسال الطلب إلى المطبخ ✓
+        </button>
+      </div>
+    </div>
+
+    <!-- تبويب متابعة الأوردر والفاتورة المحفوظة عند الزبون -->
+    <div id="custOrderSection" style="display:none;">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <h3 style="color:var(--gold); font-size:17px;">تفاصيل طلبك وحالة التحضير</h3>
+          <button class="btn btn-outline btn-sm" onclick="renderCustomerPortal()">تحديث الحالة ↻</button>
+        </div>
+        <div id="custSubmittedOrdersBox"></div>
+        <hr style="border:none; border-top:1px solid var(--border); margin:14px 0;">
+        <div style="display:flex; justify-content:space-between; font-size:19px; font-weight:800; color:var(--gold);">
+          <span>قيمة الفاتورة الإجمالية:</span>
+          <span id="custInvoiceTotal">RM 0.00</span>
+        </div>
+        <p style="font-size:12px; color:var(--muted); margin-top:8px;">
+          * هذه الصفحة محفوظة على جهازك لمتابعة حالة الأصناف وسعر الفاتورة. الدفع وإغلاق الطاولة يتم عبر الكاشير.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 4. الأقسام الرئيسية (الكاشير والإدارة) ================= -->
+  <main id="staffMain">
     <!-- قسم الطاولات (20 طاولة + 10 تيك أواي) -->
     <section id="tables" class="section active">
       <div class="section-header">
@@ -601,7 +753,7 @@
             <input type="number" id="newItemPrice" class="form-control" placeholder="28.00" step="0.5">
           </div>
           <div class="form-group">
-            <label>رابط الصورة (اختياري)</label>
+            <label>رابط الصورة (اختياري - توضع صورة تلقائية)</label>
             <input type="text" id="newItemImg" class="form-control" placeholder="https://...">
           </div>
         </div>
@@ -612,10 +764,12 @@
           <thead>
             <tr>
               <th>كود</th>
+              <th>الصورة</th>
               <th>الصنف</th>
               <th>التصنيف</th>
               <th>السعر (RM)</th>
-              <th>حذف</th>
+              <th>الحالة</th>
+              <th>إجراءات</th>
             </tr>
           </thead>
           <tbody id="menuTableBody"></tbody>
@@ -724,12 +878,12 @@
     </section>
   </main>
 
-  <!-- ================= 4. شاشة الطاولة المفتوحة ================= -->
+  <!-- ================= 5. شاشة الطاولة المفتوحة (الكاشير) ================= -->
   <div class="overlay-screen" id="tableDetailOverlay">
     <div class="overlay-header">
       <div>
         <h3 id="detailTableTitle" style="color:var(--gold); font-size:18px;">طاولة 1</h3>
-        <p style="font-size:12px; color:var(--muted);">إدارة طلب الطاولة</p>
+        <p style="font-size:12px; color:var(--muted);">إدارة طلب الطاولة - الكاشير</p>
       </div>
       <div style="display:flex; gap:8px;">
         <button class="btn" onclick="openMenuPicker()">+ إضافة آيتم</button>
@@ -757,7 +911,7 @@
     </div>
   </div>
 
-  <!-- ================= 5. شاشة المنيو لاختيار الأصناف ================= -->
+  <!-- ================= 6. شاشة المنيو لاختيار الأصناف ================= -->
   <div class="overlay-screen" id="menuPickerOverlay" style="z-index: 600;">
     <div class="overlay-header">
       <div>
@@ -773,7 +927,35 @@
     </div>
   </div>
 
-  <!-- ================= 6. نافذة كلمة السر ================= -->
+  <!-- ================= 7. نافذة تعديل صنف في المنيو ================= -->
+  <div class="modal-backdrop" id="editItemModal">
+    <div class="modal-box" style="text-align:right; max-width:430px;">
+      <h3 style="color:var(--gold); margin-bottom:14px; text-align:center;">تعديل الصنف</h3>
+      <input type="hidden" id="editItemId">
+      <div class="form-group">
+        <label>اسم الصنف</label>
+        <input type="text" id="editItemName" class="form-control">
+      </div>
+      <div class="form-group">
+        <label>التصنيف</label>
+        <input type="text" id="editItemCat" class="form-control">
+      </div>
+      <div class="form-group">
+        <label>السعر (RM)</label>
+        <input type="number" id="editItemPrice" class="form-control" step="0.5">
+      </div>
+      <div class="form-group">
+        <label>رابط الصورة</label>
+        <input type="text" id="editItemImg" class="form-control">
+      </div>
+      <div style="display:flex; gap:8px; margin-top:14px;">
+        <button class="btn btn-success" style="flex:1;" onclick="saveEditedMenuItem()">حفظ التعديل</button>
+        <button class="btn btn-outline" style="flex:1;" onclick="closeEditItemModal()">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 8. نافذة كلمة السر ================= -->
   <div class="modal-backdrop" id="passwordModal">
     <div class="modal-box">
       <h3 style="color:var(--gold); margin-bottom:8px;">منطقة محمية 🔒</h3>
@@ -786,8 +968,8 @@
     </div>
   </div>
 
-  <!-- ================= 7. شريط التنقل السفلي ================= -->
-  <nav class="bottom-nav">
+  <!-- ================= 9. شريط التنقل السفلي (للكاشير والإدارة) ================= -->
+  <nav class="bottom-nav" id="staffBottomNav">
     <button class="nav-btn active" data-tab="tables" onclick="requestTab('tables')">
       <span class="icon">🍽️</span>
       <span>الطاولات</span>
@@ -835,223 +1017,195 @@
       drinks: "https://images.unsplash.com/photo-1544145945-f90425340c7e?auto=format&fit=crop&w=800&q=80"
     };
 
-    const defaultMenu = [
-      // Soup
-      { id: 201, code: "201", category: "Soup", name: "Mushroom Soup", price: 18.00, image: imgs.soup },
-      { id: 202, code: "202", category: "Soup", name: "Lamb Soup", price: 22.00, image: imgs.soup },
-
-      // Salads
-      { id: 301, code: "301", category: "Salads", name: "Mexican Salad", price: 21.00, image: imgs.salad },
-      { id: 302, code: "302", category: "Salads", name: "Fattoush Salad", price: 22.00, image: imgs.salad },
-      { id: 303, code: "303", category: "Salads", name: "Caesar Salad", price: 22.00, image: imgs.salad },
-
-      // Fries
-      { id: 501, code: "501", category: "Fries", name: "French Fries", price: 12.00, image: imgs.fries },
-      { id: 502, code: "502", category: "Fries", name: "Peri Peri Fries", price: 14.00, image: imgs.fries },
-      { id: 503, code: "503", category: "Fries", name: "Cheesy Fries", price: 22.00, image: imgs.fries },
-      { id: 504, code: "504", category: "Fries", name: "Cheesy Beef Fries", price: 26.00, image: imgs.fries },
-
-      // Snacks
-      { id: 505, code: "505", category: "Snacks", name: "Chicken Wings (5 Pcs)", price: 18.00, image: imgs.snacks },
-      { id: 1602, code: "1602", category: "Snacks", name: "Chicken Nuggets", price: 12.00, image: imgs.snacks },
-      { id: 1601, code: "1601", category: "Snacks", name: "Chicken Popcorn", price: 12.00, image: imgs.snacks },
-      { id: 506, code: "506", category: "Snacks", name: "Calamari", price: 38.00, image: imgs.snacks },
-
-      // Nachos
-      { id: 507, code: "507", category: "Nachos", name: "Nachos Classic", price: 26.00, image: imgs.nachos },
-      { id: 508, code: "508", category: "Nachos", name: "Nachos Beef", price: 39.00, image: imgs.nachos },
-      { id: 509, code: "509", category: "Nachos", name: "Nachos Chicken", price: 34.00, image: imgs.nachos },
-      { id: 510, code: "510", category: "Nachos", name: "Nachos Cheese", price: 35.00, image: imgs.nachos },
-
-      // Antipasti
-      { id: 401, code: "401", category: "Antipasti", name: "Jalapeno Poppers", price: 22.00, image: imgs.antipasti },
-      { id: 402, code: "402", category: "Antipasti", name: "Garlic Prawn", price: 34.00, image: imgs.antipasti },
-      { id: 403, code: "403", category: "Antipasti", name: "Mussels in Cilantro", price: 28.00, image: imgs.antipasti },
-      { id: 404, code: "404", category: "Antipasti", name: "Garlic Mushroom", price: 22.00, image: imgs.antipasti },
-      { id: 405, code: "405", category: "Antipasti", name: "Bruschetta Pomodoro", price: 14.00, image: imgs.antipasti },
-      { id: 406, code: "406", category: "Antipasti", name: "Bruschetta Funghi", price: 20.00, image: imgs.antipasti },
-      { id: 407, code: "407", category: "Antipasti", name: "Bruschetta Aglio", price: 16.00, image: imgs.antipasti },
-      { id: 409, code: "409", category: "Antipasti", name: "Guacamole", price: 16.00, image: imgs.antipasti },
-
-      // Tortillas
-      { id: 701, code: "701", category: "Tortillas", name: "Quesadilla Chicken", price: 30.00, image: imgs.tortillas },
-      { id: 702, code: "702", category: "Tortillas", name: "Quesadilla Beef", price: 36.00, image: imgs.tortillas },
-      { id: 703, code: "703", category: "Tortillas", name: "Quesadilla Prawn", price: 34.00, image: imgs.tortillas },
-      { id: 704, code: "704", category: "Tortillas", name: "Quesadilla Vegetable", price: 24.00, image: imgs.tortillas },
-      { id: 705, code: "705", category: "Tortillas", name: "Quesadilla Cheese", price: 22.00, image: imgs.tortillas },
-      { id: 706, code: "706", category: "Tortillas", name: "Burrito Chicken", price: 32.00, image: imgs.tortillas },
-      { id: 707, code: "707", category: "Tortillas", name: "Burrito Beef", price: 36.00, image: imgs.tortillas },
-      { id: 708, code: "708", category: "Tortillas", name: "Burrito Prawn", price: 34.00, image: imgs.tortillas },
-      { id: 709, code: "709", category: "Tortillas", name: "Burrito Vegetable", price: 24.00, image: imgs.tortillas },
-      { id: 714, code: "714", category: "Tortillas", name: "Enchilada Chicken", price: 32.00, image: imgs.tortillas },
-      { id: 715, code: "715", category: "Tortillas", name: "Enchilada Beef", price: 36.00, image: imgs.tortillas },
-      { id: 716, code: "716", category: "Tortillas", name: "Enchilada Prawn", price: 34.00, image: imgs.tortillas },
-      { id: 717, code: "717", category: "Tortillas", name: "Sizzling Fajita Chicken", price: 28.00, image: imgs.tortillas },
-      { id: 718, code: "718", category: "Tortillas", name: "Sizzling Fajita Beef", price: 34.00, image: imgs.tortillas },
-      { id: 719, code: "719", category: "Tortillas", name: "Sizzling Fajita Prawn", price: 32.00, image: imgs.tortillas },
-      { id: 720, code: "720", category: "Tortillas", name: "Sizzling Fajita Vegetable", price: 22.00, image: imgs.tortillas },
-
-      // Tacos
-      { id: 601, code: "601", category: "Tacos", name: "Tacos Chicken", price: 28.00, image: imgs.tacos },
-      { id: 602, code: "602", category: "Tacos", name: "Tacos Beef", price: 32.00, image: imgs.tacos },
-      { id: 603, code: "603", category: "Tacos", name: "Tacos Prawn", price: 34.00, image: imgs.tacos },
-      { id: 604, code: "604", category: "Tacos", name: "Tacos Vegetable", price: 22.00, image: imgs.tacos },
-
-      // Pasta
-      { id: 801, code: "801", category: "Pasta", name: "Tagliatelle Alfredo", price: 35.00, image: imgs.pasta },
-      { id: 802, code: "802", category: "Pasta", name: "Tagliatelle Gamberi", price: 38.00, image: imgs.pasta },
-      { id: 803, code: "803", category: "Pasta", name: "Linguine Bolognese", price: 39.00, image: imgs.pasta },
-      { id: 805, code: "805", category: "Pasta", name: "Penne Arrabiata", price: 29.00, image: imgs.pasta },
-      { id: 806, code: "806", category: "Pasta", name: "Lasagna", price: 36.00, image: imgs.pasta },
-      { id: 807, code: "807", category: "Pasta", name: "Spaghetti Aglio Olio", price: 36.00, image: imgs.pasta },
-      { id: 808, code: "808", category: "Pasta", name: "Spaghetti Squid Ink", price: 42.00, image: imgs.pasta },
-      { id: 809, code: "809", category: "Pasta", name: "Spaghetti Carbonara", price: 38.00, image: imgs.pasta },
-      { id: 810, code: "810", category: "Pasta", name: "Ravioli Alla Pomodoro", price: 40.00, image: imgs.pasta },
-      { id: 811, code: "811", category: "Pasta", name: "Ravioli Alfunghi", price: 42.00, image: imgs.pasta },
-      { id: 812, code: "812", category: "Pasta", name: "Al Frutti Di Mare", price: 52.00, image: imgs.pasta },
-
-      // Pizza White Sauce
-      { id: 1001, code: "1001", category: "Pizza White Sauce", name: "Quattro Fromaggi", price: 48.00, image: imgs.pizza },
-      { id: 1002, code: "1002", category: "Pizza White Sauce", name: "Alfredo Pizza", price: 42.00, image: imgs.pizza },
-      { id: 1003, code: "1003", category: "Pizza White Sauce", name: "Salmon Pizza", price: 55.00, image: imgs.pizza },
-      { id: 1004, code: "1004", category: "Pizza White Sauce", name: "Polo Pizza", price: 43.00, image: imgs.pizza },
-      { id: 1005, code: "1005", category: "Pizza White Sauce", name: "Salami Pizza", price: 48.00, image: imgs.pizza },
-
-      // Pizza Classic
-      { id: 901, code: "901", category: "Pizza", name: "Margherita", price: 36.00, image: imgs.pizza },
-      { id: 902, code: "902", category: "Pizza", name: "Pepperoni", price: 42.00, image: imgs.pizza },
-      { id: 903, code: "903", category: "Pizza", name: "Olive", price: 44.00, image: imgs.pizza },
-      { id: 904, code: "904", category: "Pizza", name: "Vegetarian", price: 36.00, image: imgs.pizza },
-      { id: 905, code: "905", category: "Pizza", name: "Bolognese", price: 44.00, image: imgs.pizza },
-      { id: 906, code: "906", category: "Pizza", name: "Tonno", price: 36.00, image: imgs.pizza },
-      { id: 909, code: "909", category: "Pizza", name: "Mexicano", price: 42.00, image: imgs.pizza },
-      { id: 910, code: "910", category: "Pizza", name: "Salami", price: 42.00, image: imgs.pizza },
-
-      // Grilled
-      { id: 1201, code: "1201", category: "Grilled", name: "Grilled Salmon", price: 55.00, image: imgs.grilled },
-      { id: 1202, code: "1202", category: "Grilled", name: "Roasted Lamb Shank", price: 55.00, image: imgs.grilled },
-      { id: 1203, code: "1203", category: "Grilled", name: "Lamb Rack (4 Ribs)", price: 65.00, image: imgs.grilled },
-      { id: 1204, code: "1204", category: "Grilled", name: "Grilled Chicken (1/2 Chicken)", price: 26.00, image: imgs.grilled },
-      { id: 1205, code: "1205", category: "Grilled", name: "Rib Eye Steak", price: 68.00, image: imgs.grilled },
-
-      // Burger
-      { id: 1101, code: "1101", category: "Burger", name: "Smashed Beef Burger", price: 28.00, image: imgs.burger },
-      { id: 1102, code: "1102", category: "Burger", name: "Ribeye Steak Beef Burger", price: 0.00, image: imgs.burger },
-
-      // Rice
-      { id: 1301, code: "1301", category: "Rice", name: "Mandi Chicken (1/4 Chicken)", price: 18.00, image: imgs.rice },
-      { id: 1302, code: "1302", category: "Rice", name: "Mandi Chicken (1/2 Chicken)", price: 34.00, image: imgs.rice },
-      { id: 1303, code: "1303", category: "Rice", name: "Mandi Lamb", price: 29.00, image: imgs.rice },
-      { id: 1304, code: "1304", category: "Rice", name: "Kabsa Chicken (1/4 Chicken)", price: 18.00, image: imgs.rice },
-      { id: 1305, code: "1305", category: "Rice", name: "Kabsa Chicken (1/2 Chicken)", price: 33.00, image: imgs.rice },
-      { id: 1306, code: "1306", category: "Rice", name: "Kabsa Lamb", price: 29.00, image: imgs.rice },
-
-      // Sandwich
-      { id: 1401, code: "1401", category: "Sandwich", name: "Shawarma Chicken", price: 14.00, image: imgs.sandwich },
-      { id: 1402, code: "1402", category: "Sandwich", name: "Shawarma Lamb", price: 18.00, image: imgs.sandwich },
-      { id: 1403, code: "1403", category: "Sandwich", name: "Premium Beef NZ Sandwich", price: 28.00, image: imgs.sandwich },
-      { id: 1404, code: "1404", category: "Sandwich", name: "Meat Sandwich", price: 15.00, image: imgs.sandwich },
-      { id: 1405, code: "1405", category: "Sandwich", name: "Combo Add (Drink & Fries)", price: 6.00, image: imgs.sandwich },
-
-      // Arabian Appetizers
-      { id: 1501, code: "1501", category: "Arabian Appetizers", name: "Stuffed Vine Leaves (Warak Enab 4 Pcs)", price: 13.00, image: imgs.arabian },
-      { id: 1502, code: "1502", category: "Arabian Appetizers", name: "Hummus", price: 11.00, image: imgs.arabian },
-      { id: 1503, code: "1503", category: "Arabian Appetizers", name: "Hummus + Minced Meat", price: 18.00, image: imgs.arabian },
-      { id: 1504, code: "1504", category: "Arabian Appetizers", name: "Hummus + Beef", price: 19.00, image: imgs.arabian },
-      { id: 1505, code: "1505", category: "Arabian Appetizers", name: "Hummus + Lamb", price: 21.00, image: imgs.arabian },
-      { id: 1506, code: "1506", category: "Arabian Appetizers", name: "Hummus + Chicken", price: 16.00, image: imgs.arabian },
-      { id: 1507, code: "1507", category: "Arabian Appetizers", name: "Foul Medammas", price: 11.00, image: imgs.arabian },
-      { id: 1508, code: "1508", category: "Arabian Appetizers", name: "Falafel", price: 12.00, image: imgs.arabian },
-      { id: 1509, code: "1509", category: "Arabian Appetizers", name: "Sambousek Lahmeh", price: 12.00, image: imgs.arabian },
-      { id: 1510, code: "1510", category: "Arabian Appetizers", name: "Arabian Mezze Platter", price: 38.00, image: imgs.arabian },
-
-      // Dessert
-      { id: 2301, code: "2301", category: "Dessert", name: "Classic Kunafa (Cream)", price: 12.00, image: imgs.dessert },
-      { id: 2302, code: "2302", category: "Dessert", name: "Classic Kunafa (Cheese)", price: 24.00, image: imgs.dessert },
-      { id: 2303, code: "2303", category: "Dessert", name: "Topping Kunafa (Cream)", price: 17.00, image: imgs.dessert },
-      { id: 2304, code: "2304", category: "Dessert", name: "Topping Kunafa (Cheese)", price: 29.00, image: imgs.dessert },
-      { id: 2305, code: "2305", category: "Dessert", name: "Special Damas Kunafa (Cream)", price: 22.00, image: imgs.dessert },
-      { id: 2306, code: "2306", category: "Dessert", name: "Special Damas Kunafa (Cheese)", price: 34.00, image: imgs.dessert },
-      { id: 2307, code: "2307", category: "Dessert", name: "Baklawa (5 Pcs)", price: 15.00, image: imgs.dessert },
-      { id: 2308, code: "2308", category: "Dessert", name: "Cream Caramel", price: 8.00, image: imgs.dessert },
-      { id: 2309, code: "2309", category: "Dessert", name: "Dessert Normal", price: 18.00, image: imgs.dessert },
-      { id: 2310, code: "2310", category: "Dessert", name: "Dessert Special", price: 38.00, image: imgs.dessert },
-
-      // Drinks - Tea & Coffee & Herbal
-      { id: 1901, code: "1901", category: "Drinks", name: "Arabic Tea Mint Cup", price: 5.00, image: imgs.drinks },
-      { id: 1902, code: "1902", category: "Drinks", name: "Arabic Tea Mint Pot", price: 16.00, image: imgs.drinks },
-      { id: 1903, code: "1903", category: "Drinks", name: "Turkish Coffee", price: 7.00, image: imgs.drinks },
-      { id: 1904, code: "1904", category: "Drinks", name: "Adani Tea Cup", price: 6.00, image: imgs.drinks },
-      { id: 1905, code: "1905", category: "Drinks", name: "Adani Tea Pot", price: 18.00, image: imgs.drinks },
-      { id: 1906, code: "1906", category: "Drinks", name: "Cappucino (Arabic)", price: 7.00, image: imgs.drinks },
-      { id: 1907, code: "1907", category: "Drinks", name: "Hot Milo", price: 6.00, image: imgs.drinks },
-      { id: 1908, code: "1908", category: "Drinks", name: "Espresso", price: 8.00, image: imgs.drinks },
-      { id: 1909, code: "1909", category: "Drinks", name: "Coffee", price: 9.00, image: imgs.drinks },
-      { id: 1910, code: "1910", category: "Drinks", name: "Americano", price: 9.00, image: imgs.drinks },
-      { id: 1911, code: "1911", category: "Drinks", name: "Cappucino", price: 12.00, image: imgs.drinks },
-      { id: 1912, code: "1912", category: "Drinks", name: "Latte Macchiato", price: 12.00, image: imgs.drinks },
-      { id: 1913, code: "1913", category: "Drinks", name: "Cafe Au Lait", price: 11.00, image: imgs.drinks },
-      { id: 1914, code: "1914", category: "Drinks", name: "Caffe Crema", price: 11.00, image: imgs.drinks },
-      { id: 1915, code: "1915", category: "Drinks", name: "Ristretto", price: 10.00, image: imgs.drinks },
-      { id: 1916, code: "1916", category: "Drinks", name: "Milk Froth", price: 12.00, image: imgs.drinks },
-      { id: 1917, code: "1917", category: "Drinks", name: "Hot Chocolate", price: 9.00, image: imgs.drinks },
-      { id: 1918, code: "1918", category: "Drinks", name: "Blueberry (Hot/Cold)", price: 7.00, image: imgs.drinks },
-      { id: 1919, code: "1919", category: "Drinks", name: "Strawberry (Hot/Cold)", price: 7.00, image: imgs.drinks },
-      { id: 1920, code: "1920", category: "Drinks", name: "Mango (Hot/Cold)", price: 7.00, image: imgs.drinks },
-      { id: 1921, code: "1921", category: "Drinks", name: "Kiwi (Hot/Cold)", price: 7.00, image: imgs.drinks },
-      { id: 1922, code: "1922", category: "Drinks", name: "Iced Lemon Tea", price: 6.00, image: imgs.drinks },
-      { id: 1923, code: "1923", category: "Drinks", name: "Passion Fruit Tea", price: 7.00, image: imgs.drinks },
-      { id: 1924, code: "1924", category: "Drinks", name: "Peach Tea", price: 7.00, image: imgs.drinks },
-      { id: 1925, code: "1925", category: "Drinks", name: "Raspberry Tea", price: 7.00, image: imgs.drinks },
-      { id: 1926, code: "1926", category: "Drinks", name: "Green Tea Traditional", price: 5.00, image: imgs.drinks },
-      { id: 1927, code: "1927", category: "Drinks", name: "English Breakfast Robust", price: 5.00, image: imgs.drinks },
-      { id: 1928, code: "1928", category: "Drinks", name: "Chamomile Calming", price: 6.00, image: imgs.drinks },
-      { id: 1929, code: "1929", category: "Drinks", name: "Mint Herbal", price: 5.00, image: imgs.drinks },
-      { id: 1930, code: "1930", category: "Drinks", name: "Lemon Ginger", price: 5.00, image: imgs.drinks },
-
-      // Drinks - Water, Fresh Juices, Barbican, Milkshake, Mocktails
-      { id: 2001, code: "2001", category: "Drinks", name: "Mineral Water Local", price: 4.00, image: imgs.drinks },
-      { id: 2002, code: "2002", category: "Drinks", name: "Fresh Juice Watermelon", price: 10.00, image: imgs.drinks },
-      { id: 2003, code: "2003", category: "Drinks", name: "Fresh Juice Orange", price: 10.00, image: imgs.drinks },
-      { id: 2004, code: "2004", category: "Drinks", name: "Fresh Juice Apple", price: 10.00, image: imgs.drinks },
-      { id: 2005, code: "2005", category: "Drinks", name: "Fresh Juice Mango", price: 11.00, image: imgs.drinks },
-      { id: 2006, code: "2006", category: "Drinks", name: "Fresh Juice Avocado", price: 18.00, image: imgs.drinks },
-      { id: 2007, code: "2007", category: "Drinks", name: "Fresh Juice Pineapple", price: 10.00, image: imgs.drinks },
-      { id: 2008, code: "2008", category: "Drinks", name: "Barbican Apple", price: 8.00, image: imgs.drinks },
-      { id: 2009, code: "2009", category: "Drinks", name: "Barbican Peach", price: 8.00, image: imgs.drinks },
-      { id: 2010, code: "2010", category: "Drinks", name: "Barbican Raspberry", price: 8.00, image: imgs.drinks },
-      { id: 2011, code: "2011", category: "Drinks", name: "Barbican Strawberry Pineapple", price: 8.00, image: imgs.drinks },
-      { id: 2012, code: "2012", category: "Drinks", name: "Barbican Pomegranate Lemon", price: 8.00, image: imgs.drinks },
-      { id: 2013, code: "2013", category: "Drinks", name: "Vanilla Milkshake", price: 16.00, image: imgs.drinks },
-      { id: 2014, code: "2014", category: "Drinks", name: "Chocolate Milkshake", price: 16.00, image: imgs.drinks },
-      { id: 2015, code: "2015", category: "Drinks", name: "Strawberry Milkshake", price: 16.00, image: imgs.drinks },
-      { id: 2016, code: "2016", category: "Drinks", name: "Mango Milkshake", price: 16.00, image: imgs.drinks },
-      { id: 2017, code: "2017", category: "Drinks", name: "Date Honey Milkshake", price: 16.00, image: imgs.drinks },
-      { id: 2018, code: "2018", category: "Drinks", name: "Mint Classic Mojito", price: 14.00, image: imgs.drinks },
-      { id: 2019, code: "2019", category: "Drinks", name: "Mango Mojito", price: 14.00, image: imgs.drinks },
-      { id: 2020, code: "2020", category: "Drinks", name: "Blue Ocean Mojito", price: 16.00, image: imgs.drinks },
-      { id: 2021, code: "2021", category: "Drinks", name: "Strawberry Mojito", price: 16.00, image: imgs.drinks },
-      { id: 2022, code: "2022", category: "Drinks", name: "Green Apple Tonic Mojito", price: 14.00, image: imgs.drinks },
-      { id: 2023, code: "2023", category: "Drinks", name: "Grapefruit Mojito", price: 15.00, image: imgs.drinks },
-      { id: 2024, code: "2024", category: "Drinks", name: "Orange Mojito", price: 14.00, image: imgs.drinks },
-      { id: 2025, code: "2025", category: "Drinks", name: "Watermelon Mojito", price: 15.00, image: imgs.drinks },
-      { id: 2026, code: "2026", category: "Drinks", name: "Blueberry Mojito", price: 16.00, image: imgs.drinks }
+    const rawDefaultMenu = [
+      { id: 1, category: "Soup", name: "Mushroom Soup", price: 18.00, image: imgs.soup },
+      { id: 2, category: "Soup", name: "Lamb Soup", price: 22.00, image: imgs.soup },
+      { id: 3, category: "Salads", name: "Mexican Salad", price: 21.00, image: imgs.salad },
+      { id: 4, category: "Salads", name: "Fattoush Salad", price: 22.00, image: imgs.salad },
+      { id: 5, category: "Salads", name: "Caesar Salad", price: 22.00, image: imgs.salad },
+      { id: 6, category: "Fries", name: "French Fries", price: 12.00, image: imgs.fries },
+      { id: 7, category: "Fries", name: "Peri Peri Fries", price: 14.00, image: imgs.fries },
+      { id: 8, category: "Fries", name: "Cheesy Fries", price: 22.00, image: imgs.fries },
+      { id: 9, category: "Fries", name: "Cheesy Beef Fries", price: 26.00, image: imgs.fries },
+      { id: 10, category: "Snacks", name: "Chicken Wings (5 Pcs)", price: 18.00, image: imgs.snacks },
+      { id: 11, category: "Snacks", name: "Chicken Nuggets", price: 12.00, image: imgs.snacks },
+      { id: 12, category: "Snacks", name: "Chicken Popcorn", price: 12.00, image: imgs.snacks },
+      { id: 13, category: "Snacks", name: "Calamari", price: 38.00, image: imgs.snacks },
+      { id: 14, category: "Nachos", name: "Nachos Classic", price: 26.00, image: imgs.nachos },
+      { id: 15, category: "Nachos", name: "Nachos Beef", price: 39.00, image: imgs.nachos },
+      { id: 16, category: "Nachos", name: "Nachos Chicken", price: 34.00, image: imgs.nachos },
+      { id: 17, category: "Nachos", name: "Nachos Cheese", price: 35.00, image: imgs.nachos },
+      { id: 18, category: "Antipasti", name: "Jalapeno Poppers", price: 22.00, image: imgs.antipasti },
+      { id: 19, category: "Antipasti", name: "Garlic Prawn", price: 34.00, image: imgs.antipasti },
+      { id: 20, category: "Antipasti", name: "Mussels in Cilantro", price: 28.00, image: imgs.antipasti },
+      { id: 21, category: "Antipasti", name: "Garlic Mushroom", price: 22.00, image: imgs.antipasti },
+      { id: 22, category: "Antipasti", name: "Bruschetta Pomodoro", price: 14.00, image: imgs.antipasti },
+      { id: 23, category: "Antipasti", name: "Bruschetta Funghi", price: 20.00, image: imgs.antipasti },
+      { id: 24, category: "Antipasti", name: "Bruschetta Aglio", price: 16.00, image: imgs.antipasti },
+      { id: 25, category: "Antipasti", name: "Guacamole", price: 16.00, image: imgs.antipasti },
+      { id: 26, category: "Tortillas", name: "Quesadilla Chicken", price: 30.00, image: imgs.tortillas },
+      { id: 27, category: "Tortillas", name: "Quesadilla Beef", price: 36.00, image: imgs.tortillas },
+      { id: 28, category: "Tortillas", name: "Quesadilla Prawn", price: 34.00, image: imgs.tortillas },
+      { id: 29, category: "Tortillas", name: "Quesadilla Vegetable", price: 24.00, image: imgs.tortillas },
+      { id: 30, category: "Tortillas", name: "Quesadilla Cheese", price: 22.00, image: imgs.tortillas },
+      { id: 31, category: "Tortillas", name: "Burrito Chicken", price: 32.00, image: imgs.tortillas },
+      { id: 32, category: "Tortillas", name: "Burrito Beef", price: 36.00, image: imgs.tortillas },
+      { id: 33, category: "Tortillas", name: "Burrito Prawn", price: 34.00, image: imgs.tortillas },
+      { id: 34, category: "Tortillas", name: "Burrito Vegetable", price: 24.00, image: imgs.tortillas },
+      { id: 35, category: "Tortillas", name: "Enchilada Chicken", price: 32.00, image: imgs.tortillas },
+      { id: 36, category: "Tortillas", name: "Enchilada Beef", price: 36.00, image: imgs.tortillas },
+      { id: 37, category: "Tortillas", name: "Enchilada Prawn", price: 34.00, image: imgs.tortillas },
+      { id: 38, category: "Tortillas", name: "Sizzling Fajita Chicken", price: 28.00, image: imgs.tortillas },
+      { id: 39, category: "Tortillas", name: "Sizzling Fajita Beef", price: 34.00, image: imgs.tortillas },
+      { id: 40, category: "Tortillas", name: "Sizzling Fajita Prawn", price: 32.00, image: imgs.tortillas },
+      { id: 41, category: "Tortillas", name: "Sizzling Fajita Vegetable", price: 22.00, image: imgs.tortillas },
+      { id: 42, category: "Tacos", name: "Tacos Chicken", price: 28.00, image: imgs.tacos },
+      { id: 43, category: "Tacos", name: "Tacos Beef", price: 32.00, image: imgs.tacos },
+      { id: 44, category: "Tacos", name: "Tacos Prawn", price: 34.00, image: imgs.tacos },
+      { id: 45, category: "Tacos", name: "Tacos Vegetable", price: 22.00, image: imgs.tacos },
+      { id: 46, category: "Pasta", name: "Tagliatelle Alfredo", price: 35.00, image: imgs.pasta },
+      { id: 47, category: "Pasta", name: "Tagliatelle Gamberi", price: 38.00, image: imgs.pasta },
+      { id: 48, category: "Pasta", name: "Linguine Bolognese", price: 39.00, image: imgs.pasta },
+      { id: 49, category: "Pasta", name: "Penne Arrabiata", price: 29.00, image: imgs.pasta },
+      { id: 50, category: "Pasta", name: "Lasagna", price: 36.00, image: imgs.pasta },
+      { id: 51, category: "Pasta", name: "Spaghetti Aglio Olio", price: 36.00, image: imgs.pasta },
+      { id: 52, category: "Pasta", name: "Spaghetti Squid Ink", price: 42.00, image: imgs.pasta },
+      { id: 53, category: "Pasta", name: "Spaghetti Carbonara", price: 38.00, image: imgs.pasta },
+      { id: 54, category: "Pasta", name: "Ravioli Alla Pomodoro", price: 40.00, image: imgs.pasta },
+      { id: 55, category: "Pasta", name: "Ravioli Alfunghi", price: 42.00, image: imgs.pasta },
+      { id: 56, category: "Pasta", name: "Al Frutti Di Mare", price: 52.00, image: imgs.pasta },
+      { id: 57, category: "Pizza White Sauce", name: "Quattro Fromaggi", price: 48.00, image: imgs.pizza },
+      { id: 58, category: "Pizza White Sauce", name: "Alfredo Pizza", price: 42.00, image: imgs.pizza },
+      { id: 59, category: "Pizza White Sauce", name: "Salmon Pizza", price: 55.00, image: imgs.pizza },
+      { id: 60, category: "Pizza White Sauce", name: "Polo Pizza", price: 43.00, image: imgs.pizza },
+      { id: 61, category: "Pizza White Sauce", name: "Salami Pizza", price: 48.00, image: imgs.pizza },
+      { id: 62, category: "Pizza", name: "Margherita", price: 36.00, image: imgs.pizza },
+      { id: 63, category: "Pizza", name: "Pepperoni", price: 42.00, image: imgs.pizza },
+      { id: 64, category: "Pizza", name: "Olive", price: 44.00, image: imgs.pizza },
+      { id: 65, category: "Pizza", name: "Vegetarian", price: 36.00, image: imgs.pizza },
+      { id: 66, category: "Pizza", name: "Bolognese", price: 44.00, image: imgs.pizza },
+      { id: 67, category: "Pizza", name: "Tonno", price: 36.00, image: imgs.pizza },
+      { id: 68, category: "Pizza", name: "Mexicano", price: 42.00, image: imgs.pizza },
+      { id: 69, category: "Pizza", name: "Salami", price: 42.00, image: imgs.pizza },
+      { id: 70, category: "Grilled", name: "Grilled Salmon", price: 55.00, image: imgs.grilled },
+      { id: 71, category: "Grilled", name: "Roasted Lamb Shank", price: 55.00, image: imgs.grilled },
+      { id: 72, category: "Grilled", name: "Lamb Rack (4 Ribs)", price: 65.00, image: imgs.grilled },
+      { id: 73, category: "Grilled", name: "Grilled Chicken (1/2 Chicken)", price: 26.00, image: imgs.grilled },
+      { id: 74, category: "Grilled", name: "Rib Eye Steak", price: 68.00, image: imgs.grilled },
+      { id: 75, category: "Burger", name: "Smashed Beef Burger", price: 28.00, image: imgs.burger },
+      { id: 76, category: "Burger", name: "Ribeye Steak Beef Burger", price: 0.00, image: imgs.burger },
+      { id: 77, category: "Rice", name: "Mandi Chicken (1/4 Chicken)", price: 18.00, image: imgs.rice },
+      { id: 78, category: "Rice", name: "Mandi Chicken (1/2 Chicken)", price: 34.00, image: imgs.rice },
+      { id: 79, category: "Rice", name: "Mandi Lamb", price: 29.00, image: imgs.rice },
+      { id: 80, category: "Rice", name: "Kabsa Chicken (1/4 Chicken)", price: 18.00, image: imgs.rice },
+      { id: 81, category: "Rice", name: "Kabsa Chicken (1/2 Chicken)", price: 33.00, image: imgs.rice },
+      { id: 82, category: "Rice", name: "Kabsa Lamb", price: 29.00, image: imgs.rice },
+      { id: 83, category: "Sandwich", name: "Shawarma Chicken", price: 14.00, image: imgs.sandwich },
+      { id: 84, category: "Sandwich", name: "Shawarma Lamb", price: 18.00, image: imgs.sandwich },
+      { id: 85, category: "Sandwich", name: "Premium Beef NZ Sandwich", price: 28.00, image: imgs.sandwich },
+      { id: 86, category: "Sandwich", name: "Meat Sandwich", price: 15.00, image: imgs.sandwich },
+      { id: 87, category: "Sandwich", name: "Combo Add (Drink & Fries)", price: 6.00, image: imgs.sandwich },
+      { id: 88, category: "Arabian Appetizers", name: "Stuffed Vine Leaves (Warak Enab 4 Pcs)", price: 13.00, image: imgs.arabian },
+      { id: 89, category: "Arabian Appetizers", name: "Hummus", price: 11.00, image: imgs.arabian },
+      { id: 90, category: "Arabian Appetizers", name: "Hummus + Minced Meat", price: 18.00, image: imgs.arabian },
+      { id: 91, category: "Arabian Appetizers", name: "Hummus + Beef", price: 19.00, image: imgs.arabian },
+      { id: 92, category: "Arabian Appetizers", name: "Hummus + Lamb", price: 21.00, image: imgs.arabian },
+      { id: 93, category: "Arabian Appetizers", name: "Hummus + Chicken", price: 16.00, image: imgs.arabian },
+      { id: 94, category: "Arabian Appetizers", name: "Foul Medammas", price: 11.00, image: imgs.arabian },
+      { id: 95, category: "Arabian Appetizers", name: "Falafel", price: 12.00, image: imgs.arabian },
+      { id: 96, category: "Arabian Appetizers", name: "Sambousek Lahmeh", price: 12.00, image: imgs.arabian },
+      { id: 97, category: "Arabian Appetizers", name: "Arabian Mezze Platter", price: 38.00, image: imgs.arabian },
+      { id: 98, category: "Dessert", name: "Classic Kunafa (Cream)", price: 12.00, image: imgs.dessert },
+      { id: 99, category: "Dessert", name: "Classic Kunafa (Cheese)", price: 24.00, image: imgs.dessert },
+      { id: 100, category: "Dessert", name: "Topping Kunafa (Cream)", price: 17.00, image: imgs.dessert },
+      { id: 101, category: "Dessert", name: "Topping Kunafa (Cheese)", price: 29.00, image: imgs.dessert },
+      { id: 102, category: "Dessert", name: "Special Damas Kunafa (Cream)", price: 22.00, image: imgs.dessert },
+      { id: 103, category: "Dessert", name: "Special Damas Kunafa (Cheese)", price: 34.00, image: imgs.dessert },
+      { id: 104, category: "Dessert", name: "Baklawa (5 Pcs)", price: 15.00, image: imgs.dessert },
+      { id: 105, category: "Dessert", name: "Cream Caramel", price: 8.00, image: imgs.dessert },
+      { id: 106, category: "Dessert", name: "Dessert Normal", price: 18.00, image: imgs.dessert },
+      { id: 107, category: "Dessert", name: "Dessert Special", price: 38.00, image: imgs.dessert },
+      { id: 108, category: "Drinks", name: "Arabic Tea Mint Cup", price: 5.00, image: imgs.drinks },
+      { id: 109, category: "Drinks", name: "Arabic Tea Mint Pot", price: 16.00, image: imgs.drinks },
+      { id: 110, category: "Drinks", name: "Turkish Coffee", price: 7.00, image: imgs.drinks },
+      { id: 111, category: "Drinks", name: "Adani Tea Cup", price: 6.00, image: imgs.drinks },
+      { id: 112, category: "Drinks", name: "Adani Tea Pot", price: 18.00, image: imgs.drinks },
+      { id: 113, category: "Drinks", name: "Cappucino (Arabic)", price: 7.00, image: imgs.drinks },
+      { id: 114, category: "Drinks", name: "Hot Milo", price: 6.00, image: imgs.drinks },
+      { id: 115, category: "Drinks", name: "Espresso", price: 8.00, image: imgs.drinks },
+      { id: 116, category: "Drinks", name: "Coffee", price: 9.00, image: imgs.drinks },
+      { id: 117, category: "Drinks", name: "Americano", price: 9.00, image: imgs.drinks },
+      { id: 118, category: "Drinks", name: "Cappucino", price: 12.00, image: imgs.drinks },
+      { id: 119, category: "Drinks", name: "Latte Macchiato", price: 12.00, image: imgs.drinks },
+      { id: 120, category: "Drinks", name: "Cafe Au Lait", price: 11.00, image: imgs.drinks },
+      { id: 121, category: "Drinks", name: "Caffe Crema", price: 11.00, image: imgs.drinks },
+      { id: 122, category: "Drinks", name: "Ristretto", price: 10.00, image: imgs.drinks },
+      { id: 123, category: "Drinks", name: "Milk Froth", price: 12.00, image: imgs.drinks },
+      { id: 124, category: "Drinks", name: "Hot Chocolate", price: 9.00, image: imgs.drinks },
+      { id: 125, category: "Drinks", name: "Blueberry (Hot/Cold)", price: 7.00, image: imgs.drinks },
+      { id: 126, category: "Drinks", name: "Strawberry (Hot/Cold)", price: 7.00, image: imgs.drinks },
+      { id: 127, category: "Drinks", name: "Mango (Hot/Cold)", price: 7.00, image: imgs.drinks },
+      { id: 128, category: "Drinks", name: "Kiwi (Hot/Cold)", price: 7.00, image: imgs.drinks },
+      { id: 129, category: "Drinks", name: "Iced Lemon Tea", price: 6.00, image: imgs.drinks },
+      { id: 130, category: "Drinks", name: "Passion Fruit Tea", price: 7.00, image: imgs.drinks },
+      { id: 131, category: "Drinks", name: "Peach Tea", price: 7.00, image: imgs.drinks },
+      { id: 132, category: "Drinks", name: "Raspberry Tea", price: 7.00, image: imgs.drinks },
+      { id: 133, category: "Drinks", name: "Green Tea Traditional", price: 5.00, image: imgs.drinks },
+      { id: 134, category: "Drinks", name: "English Breakfast Robust", price: 5.00, image: imgs.drinks },
+      { id: 135, category: "Drinks", name: "Chamomile Calming", price: 6.00, image: imgs.drinks },
+      { id: 136, category: "Drinks", name: "Mint Herbal", price: 5.00, image: imgs.drinks },
+      { id: 137, category: "Drinks", name: "Lemon Ginger", price: 5.00, image: imgs.drinks },
+      { id: 138, category: "Drinks", name: "Mineral Water Local", price: 4.00, image: imgs.drinks },
+      { id: 139, category: "Drinks", name: "Fresh Juice Watermelon", price: 10.00, image: imgs.drinks },
+      { id: 140, category: "Drinks", name: "Fresh Juice Orange", price: 10.00, image: imgs.drinks },
+      { id: 141, category: "Drinks", name: "Fresh Juice Apple", price: 10.00, image: imgs.drinks },
+      { id: 142, category: "Drinks", name: "Fresh Juice Mango", price: 11.00, image: imgs.drinks },
+      { id: 143, category: "Drinks", name: "Fresh Juice Avocado", price: 18.00, image: imgs.drinks },
+      { id: 144, category: "Drinks", name: "Fresh Juice Pineapple", price: 10.00, image: imgs.drinks },
+      { id: 145, category: "Drinks", name: "Barbican Apple", price: 8.00, image: imgs.drinks },
+      { id: 146, category: "Drinks", name: "Barbican Peach", price: 8.00, image: imgs.drinks },
+      { id: 147, category: "Drinks", name: "Barbican Raspberry", price: 8.00, image: imgs.drinks },
+      { id: 148, category: "Drinks", name: "Barbican Strawberry Pineapple", price: 8.00, image: imgs.drinks },
+      { id: 149, category: "Drinks", name: "Barbican Pomegranate Lemon", price: 8.00, image: imgs.drinks },
+      { id: 150, category: "Drinks", name: "Vanilla Milkshake", price: 16.00, image: imgs.drinks },
+      { id: 151, category: "Drinks", name: "Chocolate Milkshake", price: 16.00, image: imgs.drinks },
+      { id: 152, category: "Drinks", name: "Strawberry Milkshake", price: 16.00, image: imgs.drinks },
+      { id: 153, category: "Drinks", name: "Mango Milkshake", price: 16.00, image: imgs.drinks },
+      { id: 154, category: "Drinks", name: "Date Honey Milkshake", price: 16.00, image: imgs.drinks },
+      { id: 155, category: "Drinks", name: "Mint Classic Mojito", price: 14.00, image: imgs.drinks },
+      { id: 156, category: "Drinks", name: "Mango Mojito", price: 14.00, image: imgs.drinks },
+      { id: 157, category: "Drinks", name: "Blue Ocean Mojito", price: 16.00, image: imgs.drinks },
+      { id: 158, category: "Drinks", name: "Strawberry Mojito", price: 16.00, image: imgs.drinks },
+      { id: 159, category: "Drinks", name: "Green Apple Tonic Mojito", price: 14.00, image: imgs.drinks },
+      { id: 160, category: "Drinks", name: "Grapefruit Mojito", price: 15.00, image: imgs.drinks },
+      { id: 161, category: "Drinks", name: "Orange Mojito", price: 14.00, image: imgs.drinks },
+      { id: 162, category: "Drinks", name: "Watermelon Mojito", price: 15.00, image: imgs.drinks },
+      { id: 163, category: "Drinks", name: "Blueberry Mojito", price: 16.00, image: imgs.drinks }
     ];
+
+    function normalizeMenu(list) {
+      return list.map((item, idx) => ({
+        ...item,
+        code: String(idx + 1),
+        hidden: Boolean(item.hidden),
+        image: item.image && item.image.trim() ? item.image.trim() : imgs.pizza
+      }));
+    }
 
     function buildDefaultTables() {
       const list = [];
       for (let i = 1; i <= 20; i++) {
-        list.push({ id: `T${i}`, name: `طاولة ${i}`, type: 'dine', orders: [] });
+        list.push({ id: `T${i}`, name: `طاولة ${i}`, type: 'dine', orders: [], submittedBatches: [] });
       }
       for (let i = 1; i <= 10; i++) {
-        list.push({ id: `TA${i}`, name: `تيك أواي ${i}`, type: 'takeaway', orders: [] });
+        list.push({ id: `TA${i}`, name: `تيك أواي ${i}`, type: 'takeaway', orders: [], submittedBatches: [] });
       }
       return list;
     }
 
-    let state = JSON.parse(localStorage.getItem('mexitalia_pos_v7')) || {
+    let state = JSON.parse(localStorage.getItem('mexitalia_pos_v8')) || {
       password: "1234",
-      menu: defaultMenu,
+      menu: normalizeMenu(rawDefaultMenu),
       tables: buildDefaultTables(),
       kitchenOrders: [],
       sales: [],
@@ -1065,12 +1219,21 @@
       }
     };
 
+    state.menu = normalizeMenu(state.menu);
+
     let activeTableId = null;
     let activeCategory = 'الكل';
     let pendingTab = null;
 
+    // حالة الزبون عبر QR
+    let isCustomerMode = false;
+    let customerTableId = null;
+    let customerCategory = 'الكل';
+    let customerCart = [];
+
     function saveState() {
-      localStorage.setItem('mexitalia_pos_v7', JSON.stringify(state));
+      state.menu = normalizeMenu(state.menu);
+      localStorage.setItem('mexitalia_pos_v8', JSON.stringify(state));
     }
 
     /* ================= شاشة العرض المتحركة ================= */
@@ -1078,15 +1241,21 @@
     let activeLayer = 'A';
     let slideTimer = null;
 
+    function getVisibleMenu() {
+      const visible = state.menu.filter(m => !m.hidden);
+      return visible.length ? visible : state.menu;
+    }
+
     function showSlide(idx) {
-      if (!state.menu.length) return;
-      const item = state.menu[idx % state.menu.length];
+      const list = getVisibleMenu();
+      if (!list.length) return;
+      const item = list[idx % list.length];
       const bgA = document.getElementById('bgLayerA');
       const bgB = document.getElementById('bgLayerB');
       const nextLayer = activeLayer === 'A' ? bgB : bgA;
       const prevLayer = activeLayer === 'A' ? bgA : bgB;
 
-      nextLayer.style.backgroundImage = `url('${item.image || imgs.pizza}')`;
+      nextLayer.style.backgroundImage = `url('${item.image}')`;
       nextLayer.classList.remove('active');
       void nextLayer.offsetWidth;
       nextLayer.classList.add('active');
@@ -1104,19 +1273,20 @@
 
       const dots = document.getElementById('dotsContainer');
       dots.innerHTML = '';
-      const dotCount = Math.min(state.menu.length, 20);
+      const dotCount = Math.min(list.length, 20);
       for (let i = 0; i < dotCount; i++) {
         const d = document.createElement('span');
-        d.className = 'dot' + (i === ((idx % state.menu.length) % dotCount) ? ' active' : '');
+        d.className = 'dot' + (i === ((idx % list.length) % dotCount) ? ' active' : '');
         dots.appendChild(d);
       }
     }
 
     function startShowcase() {
+      const list = getVisibleMenu();
       showSlide(slideIndex);
       clearInterval(slideTimer);
       slideTimer = setInterval(() => {
-        slideIndex = (slideIndex + 1) % state.menu.length;
+        slideIndex = (slideIndex + 1) % list.length;
         showSlide(slideIndex);
       }, 4500);
     }
@@ -1131,7 +1301,7 @@
       startShowcase();
     }
 
-    /* ================= التنقل وكلمة السر ================= */
+    /* ================= التنقل وكلمة السر (الكاشير) ================= */
     function requestTab(tabId) {
       if (tabId === 'reports' || tabId === 'settings') {
         pendingTab = tabId;
@@ -1174,8 +1344,8 @@
       takeawayGrid.innerHTML = '';
 
       state.tables.forEach(t => {
-        const hasOrders = t.orders && t.orders.length > 0;
-        const total = hasOrders ? t.orders.reduce((s, i) => s + i.price * i.qty, 0) : 0;
+        const total = getTableGrandTotal(t);
+        const hasOrders = total > 0 || (t.orders && t.orders.length > 0) || (t.submittedBatches && t.submittedBatches.length > 0);
         const cardHtml = `
           <div class="table-card ${t.type === 'takeaway' ? 'takeaway' : ''} ${hasOrders ? 'busy' : ''}" onclick="openTableDetail('${t.id}')">
             <h3>${t.name}</h3>
@@ -1191,7 +1361,17 @@
       });
     }
 
-    /* ================= شاشة الطاولة المفتوحة ================= */
+    function getTableGrandTotal(table) {
+      if (!table) return 0;
+      const pendingSum = (table.orders || []).reduce((s, i) => s + i.price * i.qty, 0);
+      const batchSum = (table.submittedBatches || []).reduce(
+        (bSum, b) => bSum + b.items.reduce((iSum, item) => iSum + item.price * item.qty, 0),
+        0
+      );
+      return pendingSum + batchSum;
+    }
+
+    /* ================= شاشة الطاولة المفتوحة (الكاشير) ================= */
     function getActiveTable() {
       return state.tables.find(t => t.id === activeTableId);
     }
@@ -1227,7 +1407,10 @@
       const container = document.getElementById('tableOrderList');
       const totalEl = document.getElementById('tableOrderTotal');
 
-      if (!table.orders.length) {
+      const pending = table.orders || [];
+      const batches = table.submittedBatches || [];
+
+      if (!pending.length && !batches.length) {
         container.innerHTML = `
           <div style="text-align:center; padding:50px 10px; color:var(--muted);">
             <p style="margin-bottom:14px;">لا توجد أصناف مضافة لهذه الطاولة بعد</p>
@@ -1238,15 +1421,16 @@
         return;
       }
 
-      let total = 0;
-      container.innerHTML = table.orders.map((item, idx) => {
-        const sub = item.price * item.qty;
-        total += sub;
-        return `
+      let html = '';
+
+      if (pending.length) {
+        html += `<div style="font-size:12px; color:var(--warning); font-weight:700; margin-bottom:6px;">أصناف لم تُرسل للمطبخ بعد:</div>`;
+        html += pending.map((item, idx) => `
           <div class="order-line">
             <div>
               <strong>${item.name}</strong>
-              <div style="font-size:12px; color:var(--gold);">RM ${sub.toFixed(2)}</div>
+              ${item.note ? `<div style="font-size:11px; color:#fbbf24;">ملاحظة: ${item.note}</div>` : ''}
+              <div style="font-size:12px; color:var(--gold);">RM ${(item.price * item.qty).toFixed(2)}</div>
             </div>
             <div class="qty-controls">
               <button class="btn btn-outline btn-sm" onclick="changeOrderQty(${idx}, -1)">-</button>
@@ -1255,10 +1439,29 @@
               <button class="btn btn-danger btn-sm" onclick="removeOrderLine(${idx})">×</button>
             </div>
           </div>
-        `;
-      }).join('');
+        `).join('');
+      }
 
-      totalEl.textContent = `RM ${total.toFixed(2)}`;
+      if (batches.length) {
+        html += `<div style="font-size:12px; color:var(--success); font-weight:700; margin:12px 0 6px;">الطلبات المرسلة للمطبخ:</div>`;
+        batches.forEach(b => {
+          html += `
+            <div style="background:var(--card-2); border-radius:8px; padding:10px; margin-bottom:8px;">
+              <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:6px;">
+                <span>طلب #${String(b.id).slice(-4)} (${b.time})</span>
+                <span class="status-pill ${b.status === 'ready' ? 'pill-ready' : 'pill-prep'}">
+                  ${b.status === 'ready' ? 'جاهز ✓' : 'قيد التحضير'}
+                </span>
+              </div>
+              ${b.items.map(i => `<div style="font-size:13px; padding:2px 0;">• ${i.name} ×${i.qty} — RM ${(i.price * i.qty).toFixed(2)}</div>`).join('')}
+              ${b.notes ? `<div style="font-size:11px; color:var(--gold); margin-top:4px;">ملاحظة الطلب: ${b.notes}</div>` : ''}
+            </div>
+          `;
+        });
+      }
+
+      container.innerHTML = html;
+      totalEl.textContent = `RM ${getTableGrandTotal(table).toFixed(2)}`;
     }
 
     function changeOrderQty(idx, delta) {
@@ -1278,7 +1481,7 @@
       renderTableOrderList();
     }
 
-    /* ================= شاشة اختيار الأصناف ================= */
+    /* ================= شاشة اختيار الأصناف (الكاشير) ================= */
     function openMenuPicker() {
       const table = getActiveTable();
       if (!table) return;
@@ -1298,7 +1501,8 @@
 
     function renderPickerCategories() {
       const sidebar = document.getElementById('pickerCatsSidebar');
-      const cats = ['الكل', ...new Set(state.menu.map(m => m.category))];
+      const visibleMenu = state.menu.filter(m => !m.hidden);
+      const cats = ['الكل', ...new Set(visibleMenu.map(m => m.category))];
       sidebar.innerHTML = cats.map(c => `
         <button class="cat-btn ${c === activeCategory ? 'active' : ''}" onclick="selectPickerCategory('${c.replace(/'/g, "\\'")}')">${c}</button>
       `).join('');
@@ -1312,13 +1516,14 @@
 
     function renderPickerItems() {
       const grid = document.getElementById('pickerItemsGrid');
-      const items = activeCategory === 'الكل' ? state.menu : state.menu.filter(m => m.category === activeCategory);
+      const visibleMenu = state.menu.filter(m => !m.hidden);
+      const items = activeCategory === 'الكل' ? visibleMenu : visibleMenu.filter(m => m.category === activeCategory);
       grid.innerHTML = items.map(item => `
         <div class="dish-card">
-          <img src="${item.image || imgs.pizza}" alt="${item.name}">
+          <img src="${item.image}" alt="${item.name}">
           <div class="dish-card-body">
             <div>
-              <div class="sub-cat">${item.code ? `#${item.code} · ` : ''}${item.category}</div>
+              <div class="sub-cat">#${item.code} · ${item.category}</div>
               <h4>${item.name}</h4>
               <div class="price">RM ${Number(item.price).toFixed(2)}</div>
             </div>
@@ -1330,10 +1535,10 @@
 
     function addItemToActiveTable(itemId) {
       const table = getActiveTable();
-      const item = state.menu.find(m => m.id === itemId);
+      const item = state.menu.find(m => m.id === itemId && !m.hidden);
       if (!table || !item) return;
 
-      const existing = table.orders.find(o => o.id === itemId);
+      const existing = table.orders.find(o => o.id === itemId && !o.note);
       if (existing) existing.qty += 1;
       else table.orders.push({ id: item.id, name: item.name, price: item.price, qty: 1 });
 
@@ -1343,32 +1548,47 @@
 
     function updatePickerLiveTotal() {
       const table = getActiveTable();
-      const total = table ? table.orders.reduce((s, i) => s + i.price * i.qty, 0) : 0;
-      document.getElementById('pickerLiveTotal').textContent = `RM ${total.toFixed(2)}`;
+      document.getElementById('pickerLiveTotal').textContent = `RM ${getTableGrandTotal(table).toFixed(2)}`;
     }
 
-    /* ================= إرسال للمطبخ + الدفع ================= */
+    /* ================= إرسال للمطبخ + الدفع (الكاشير) ================= */
     function sendTableOrderToKitchen() {
       const table = getActiveTable();
-      if (!table || !table.orders.length) return alert("أضف أصنافاً أولاً!");
+      if (!table || !table.orders || !table.orders.length) return alert("أضف أصنافاً جديدة أولاً!");
+
+      const orderId = Date.now();
+      const timeStr = new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+      const itemsCopy = JSON.parse(JSON.stringify(table.orders));
+
+      table.submittedBatches = table.submittedBatches || [];
+      table.submittedBatches.push({
+        id: orderId,
+        items: itemsCopy,
+        status: 'preparing',
+        time: timeStr
+      });
 
       state.kitchenOrders.push({
-        id: Date.now(),
+        id: orderId,
+        tableId: table.id,
         tableName: table.name,
-        items: JSON.parse(JSON.stringify(table.orders)),
-        time: new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })
+        items: itemsCopy,
+        time: timeStr
       });
+
+      table.orders = [];
       saveState();
+      renderTableOrderList();
       renderKitchen();
       alert(`تم إرسال طلب ${table.name} إلى المطبخ!`);
     }
 
     function checkoutTableOrder() {
       const table = getActiveTable();
-      if (!table || !table.orders.length) return alert("لا يوجد طلب للدفع!");
+      const total = getTableGrandTotal(table);
+      if (!table || total <= 0) return alert("لا يوجد طلب للدفع!");
 
       const method = document.getElementById('tablePayMethod').value;
-      const total = table.orders.reduce((s, i) => s + i.price * i.qty, 0);
 
       state.sales.unshift({
         id: Math.floor(1000 + Math.random() * 9000),
@@ -1383,6 +1603,7 @@
       }
 
       table.orders = [];
+      table.submittedBatches = [];
       saveState();
       alert(`تم الدفع (${method}) بمبلغ RM ${total.toFixed(2)} وإغلاق ${table.name}`);
       closeTableDetail();
@@ -1406,31 +1627,51 @@
             <strong>${ord.tableName}</strong>
             <span style="color:var(--muted); font-size:12px;">${ord.time}</span>
           </div>
-          <ul style="list-style:none; margin-bottom:14px;">
-            ${ord.items.map(i => `<li style="padding:4px 0;">• ${i.name} <strong>(×${i.qty})</strong></li>`).join('')}
+          <ul style="list-style:none; margin-bottom:10px;">
+            ${ord.items.map(i => `<li style="padding:4px 0;">• ${i.name} <strong>(×${i.qty})</strong>${i.note ? ` <small style="color:#fbbf24;">[${i.note}]</small>` : ''}</li>`).join('')}
           </ul>
+          ${ord.notes ? `<div style="font-size:12px; color:var(--gold); background:rgba(0,0,0,0.25); padding:6px 8px; border-radius:6px; margin-bottom:12px;">ملاحظات: ${ord.notes}</div>` : ''}
           <button class="btn btn-success btn-sm" style="width:100%;" onclick="completeKitchenOrder(${idx})">تم التجهيز ✓</button>
         </div>
       `).join('');
     }
 
     function completeKitchenOrder(idx) {
+      const ord = state.kitchenOrders[idx];
+      if (ord) {
+        const tbl = state.tables.find(t => t.id === ord.tableId);
+        if (tbl && tbl.submittedBatches) {
+          const batch = tbl.submittedBatches.find(b => b.id === ord.id);
+          if (batch) batch.status = 'ready';
+        }
+      }
       state.kitchenOrders.splice(idx, 1);
       saveState();
       renderKitchen();
+      if (isCustomerMode) renderCustomerPortal();
     }
 
-    /* ================= إدارة المنيو ================= */
+    /* ================= إدارة المنيو (أكواد 1..N + صور + تعديل + إخفاء) ================= */
     function renderMenuTable() {
       document.getElementById('menuCountLabel').textContent = state.menu.length;
       const tbody = document.getElementById('menuTableBody');
       tbody.innerHTML = state.menu.map((item, idx) => `
-        <tr>
-          <td>${item.code || '-'}</td>
-          <td>${item.name}</td>
+        <tr class="${item.hidden ? 'row-hidden' : ''}">
+          <td><strong>${item.code}</strong></td>
+          <td><img src="${item.image}" alt="${item.name}" class="menu-thumb"></td>
+          <td><strong>${item.name}</strong></td>
           <td>${item.category}</td>
-          <td>RM ${Number(item.price).toFixed(2)}</td>
-          <td><button class="btn btn-danger btn-sm" onclick="deleteMenuItem(${idx})">حذف</button></td>
+          <td style="color:var(--gold); font-weight:700;">RM ${Number(item.price).toFixed(2)}</td>
+          <td>
+            <span class="status-pill ${item.hidden ? 'pill-hidden' : 'pill-active'}">
+              ${item.hidden ? 'مخفي' : 'متاح'}
+            </span>
+          </td>
+          <td style="white-space:nowrap;">
+            <button class="btn btn-outline btn-sm" onclick="openEditItemModal(${item.id})">تعديل</button>
+            <button class="btn btn-warning btn-sm" onclick="toggleHideMenuItem(${item.id})">${item.hidden ? 'إظهار' : 'إخفاء'}</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteMenuItem(${idx})">حذف</button>
+          </td>
         </tr>
       `).join('');
     }
@@ -1442,9 +1683,62 @@
       const image = document.getElementById('newItemImg').value.trim() || imgs.pizza;
 
       if (!name || isNaN(price)) return alert("يرجى إدخال اسم الصنف والسعر.");
-      state.menu.push({ id: Date.now(), code: String(Math.floor(100 + Math.random() * 899)), name, category, price, image });
+      state.menu.push({
+        id: Date.now(),
+        name,
+        category,
+        price,
+        image,
+        hidden: false
+      });
       document.getElementById('newItemName').value = '';
       document.getElementById('newItemPrice').value = '';
+      document.getElementById('newItemImg').value = '';
+      saveState();
+      renderAll();
+    }
+
+    function openEditItemModal(itemId) {
+      const item = state.menu.find(m => m.id === itemId);
+      if (!item) return;
+      document.getElementById('editItemId').value = item.id;
+      document.getElementById('editItemName').value = item.name;
+      document.getElementById('editItemCat').value = item.category;
+      document.getElementById('editItemPrice').value = item.price;
+      document.getElementById('editItemImg').value = item.image;
+      document.getElementById('editItemModal').classList.add('open');
+    }
+
+    function closeEditItemModal() {
+      document.getElementById('editItemModal').classList.remove('open');
+    }
+
+    function saveEditedMenuItem() {
+      const id = Number(document.getElementById('editItemId').value);
+      const item = state.menu.find(m => m.id === id);
+      if (!item) return;
+
+      const name = document.getElementById('editItemName').value.trim();
+      const category = document.getElementById('editItemCat').value.trim() || 'General';
+      const price = parseFloat(document.getElementById('editItemPrice').value);
+      const image = document.getElementById('editItemImg').value.trim() || imgs.pizza;
+
+      if (!name || isNaN(price)) return alert("يرجى إدخال اسم وسعر صحيحين.");
+
+      item.name = name;
+      item.category = category;
+      item.price = price;
+      item.image = image;
+
+      saveState();
+      closeEditItemModal();
+      renderAll();
+    }
+
+    function toggleHideMenuItem(itemId) {
+      const item = state.menu.find(m => m.id === itemId);
+      if (!item) return;
+      item.hidden = !item.hidden;
       saveState();
       renderAll();
     }
@@ -1457,7 +1751,7 @@
 
     function resetMenuToDefault() {
       if (confirm("استعادة المنيو الكامل لـ MEXITALIA؟")) {
-        state.menu = JSON.parse(JSON.stringify(defaultMenu));
+        state.menu = normalizeMenu(rawDefaultMenu);
         saveState();
         renderAll();
       }
@@ -1551,6 +1845,190 @@
       alert(`تم إرسال إشارة فتح درج الكاشير (${state.settings.drawerPort}) على العنوان ${state.settings.printerIp}`);
     }
 
+    /* ================= واجهة الزبون المستقلة (QR) ================= */
+    function initCustomerMode(tableId) {
+      isCustomerMode = true;
+      customerTableId = tableId;
+      document.body.classList.add('customer-mode');
+      document.getElementById('showcaseScreen').classList.add('hidden');
+      document.getElementById('staffMain').style.display = 'none';
+      document.getElementById('staffBottomNav').style.display = 'none';
+      document.getElementById('showcaseBtn').style.display = 'none';
+      document.getElementById('headerSubtitle').textContent = 'قائمة الطلب الرقمية للزبون';
+      document.getElementById('customerPortal').classList.add('active');
+      renderCustomerPortal();
+    }
+
+    function switchCustomerTab(tab) {
+      document.getElementById('custTabMenuBtn').classList.toggle('active', tab === 'menu');
+      document.getElementById('custTabOrderBtn').classList.toggle('active', tab === 'order');
+      document.getElementById('custMenuSection').style.display = tab === 'menu' ? 'block' : 'none';
+      document.getElementById('custOrderSection').style.display = tab === 'order' ? 'block' : 'none';
+      renderCustomerPortal();
+    }
+
+    function renderCustomerPortal() {
+      const table = state.tables.find(t => t.id === customerTableId) || state.tables[0];
+      if (!table) return;
+
+      document.getElementById('custTableTitle').textContent = table.name;
+      const grandTotal = getTableGrandTotal(table);
+      document.getElementById('custGrandTotal').textContent = `RM ${grandTotal.toFixed(2)}`;
+      document.getElementById('custInvoiceTotal').textContent = `RM ${grandTotal.toFixed(2)}`;
+
+      const batches = table.submittedBatches || [];
+      const totalItemsCount = batches.reduce((s, b) => s + b.items.reduce((x, y) => x + y.qty, 0), 0);
+      document.getElementById('custOrderCount').textContent = totalItemsCount;
+
+      // شريط التصنيفات (الأصناف غير المخفية فقط)
+      const visibleMenu = state.menu.filter(m => !m.hidden);
+      const cats = ['الكل', ...new Set(visibleMenu.map(m => m.category))];
+      document.getElementById('custCategoryBar').innerHTML = cats.map(c => `
+        <button class="cat-btn ${c === customerCategory ? 'active' : ''}" style="white-space:nowrap;" onclick="selectCustomerCategory('${c.replace(/'/g, "\\'")}')">${c}</button>
+      `).join('');
+
+      // شبكة المنيو للزبون
+      const filtered = customerCategory === 'الكل' ? visibleMenu : visibleMenu.filter(m => m.category === customerCategory);
+      document.getElementById('custMenuGrid').innerHTML = filtered.map(item => `
+        <div class="dish-card">
+          <img src="${item.image}" alt="${item.name}">
+          <div class="dish-card-body">
+            <div>
+              <div class="sub-cat">#${item.code} · ${item.category}</div>
+              <h4>${item.name}</h4>
+              <div class="price">RM ${Number(item.price).toFixed(2)}</div>
+            </div>
+            <input type="text" id="custNote_${item.id}" class="form-control" style="padding:6px 8px; font-size:11px;" placeholder="تفاصيل الصنف (اختياري)">
+            <button class="btn btn-sm" style="width:100%;" onclick="addToCustomerCart(${item.id})">+ إضافة للطلب</button>
+          </div>
+        </div>
+      `).join('');
+
+      // سلة الطلب الحالية
+      const cartEl = document.getElementById('custCartList');
+      if (!customerCart.length) {
+        cartEl.innerHTML = `<p style="color:var(--muted); font-size:13px;">السلة فارغة. اختر الأصناف من الأعلى.</p>`;
+        document.getElementById('custCartTotal').textContent = 'RM 0.00';
+      } else {
+        let cartTotal = 0;
+        cartEl.innerHTML = customerCart.map((c, idx) => {
+          const sub = c.price * c.qty;
+          cartTotal += sub;
+          return `
+            <div class="order-line">
+              <div>
+                <strong>${c.name}</strong>
+                ${c.note ? `<div style="font-size:11px; color:#fbbf24;">تفاصيل: ${c.note}</div>` : ''}
+                <div style="font-size:12px; color:var(--gold);">RM ${sub.toFixed(2)}</div>
+              </div>
+              <div class="qty-controls">
+                <button class="btn btn-outline btn-sm" onclick="changeCustCartQty(${idx}, -1)">-</button>
+                <span style="font-weight:700;">${c.qty}</span>
+                <button class="btn btn-outline btn-sm" onclick="changeCustCartQty(${idx}, 1)">+</button>
+                <button class="btn btn-danger btn-sm" onclick="removeCustCartItem(${idx})">×</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+        document.getElementById('custCartTotal').textContent = `RM ${cartTotal.toFixed(2)}`;
+      }
+
+      // صفحة الأوردر المحفوظة للزبون
+      const ordersBox = document.getElementById('custSubmittedOrdersBox');
+      if (!batches.length) {
+        ordersBox.innerHTML = `<p style="color:var(--muted); font-size:13px;">لم تقم بإرسال أي طلب بعد.</p>`;
+      } else {
+        ordersBox.innerHTML = batches.map(b => `
+          <div style="background:var(--card-2); border:1px solid var(--border); border-radius:10px; padding:12px; margin-bottom:10px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <strong>طلب #${String(b.id).slice(-4)}</strong>
+              <span class="status-pill ${b.status === 'ready' ? 'pill-ready' : 'pill-prep'}">
+                ${b.status === 'ready' ? 'تم التجهيز ✓' : 'قيد التحضير في المطبخ'}
+              </span>
+            </div>
+            ${b.items.map(i => `
+              <div style="display:flex; justify-content:space-between; padding:5px 0; border-bottom:1px solid rgba(255,255,255,0.05); font-size:13px;">
+                <div>
+                  <span>${i.name} <strong>(×${i.qty})</strong></span>
+                  ${i.note ? `<div style="font-size:11px; color:#fbbf24;">${i.note}</div>` : ''}
+                </div>
+                <span style="color:var(--gold); font-weight:700;">RM ${(i.price * i.qty).toFixed(2)}</span>
+              </div>
+            `).join('')}
+            ${b.notes ? `<div style="font-size:12px; color:var(--muted); margin-top:8px;">ملاحظات الطلب: ${b.notes}</div>` : ''}
+            <div style="font-size:11px; color:var(--muted); margin-top:6px;">وقت الإرسال: ${b.time}</div>
+          </div>
+        `).join('');
+      }
+    }
+
+    function selectCustomerCategory(cat) {
+      customerCategory = cat;
+      renderCustomerPortal();
+    }
+
+    function addToCustomerCart(itemId) {
+      const item = state.menu.find(m => m.id === itemId && !m.hidden);
+      if (!item) return;
+      const noteInput = document.getElementById(`custNote_${itemId}`);
+      const note = noteInput ? noteInput.value.trim() : '';
+
+      const existing = customerCart.find(c => c.id === item.id && (c.note || '') === note);
+      if (existing) existing.qty += 1;
+      else customerCart.push({ id: item.id, name: item.name, price: item.price, qty: 1, note });
+
+      if (noteInput) noteInput.value = '';
+      renderCustomerPortal();
+    }
+
+    function changeCustCartQty(idx, delta) {
+      customerCart[idx].qty += delta;
+      if (customerCart[idx].qty <= 0) customerCart.splice(idx, 1);
+      renderCustomerPortal();
+    }
+
+    function removeCustCartItem(idx) {
+      customerCart.splice(idx, 1);
+      renderCustomerPortal();
+    }
+
+    function submitCustomerOrder() {
+      if (!customerCart.length) return alert("اختر صنفاً واحداً على الأقل قبل إرسال الطلب!");
+      const table = state.tables.find(t => t.id === customerTableId);
+      if (!table) return;
+
+      const orderNotes = document.getElementById('custOrderNotes').value.trim();
+      const orderId = Date.now();
+      const timeStr = new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+      const itemsCopy = JSON.parse(JSON.stringify(customerCart));
+
+      table.submittedBatches = table.submittedBatches || [];
+      table.submittedBatches.push({
+        id: orderId,
+        items: itemsCopy,
+        notes: orderNotes,
+        status: 'preparing',
+        time: timeStr
+      });
+
+      state.kitchenOrders.push({
+        id: orderId,
+        tableId: table.id,
+        tableName: table.name,
+        items: itemsCopy,
+        notes: orderNotes,
+        time: timeStr
+      });
+
+      customerCart = [];
+      document.getElementById('custOrderNotes').value = '';
+      saveState();
+      renderKitchen();
+      renderTables();
+      switchCustomerTab('order');
+      alert("تم إرسال طلبك للمطبخ! يمكنك متابعة حالته والفاتورة من هنا.");
+    }
+
     /* ================= التشغيل الأولي ================= */
     function renderAll() {
       renderTables();
@@ -1564,8 +2042,8 @@
     const urlParams = new URLSearchParams(window.location.search);
     const scannedTable = urlParams.get('table');
     if (scannedTable) {
-      enterSystem();
-      openTableDetail(`T${scannedTable}`);
+      const targetId = scannedTable.startsWith('T') ? scannedTable : `T${scannedTable}`;
+      initCustomerMode(targetId);
     } else {
       startShowcase();
     }
@@ -1573,4 +2051,4 @@
     renderAll();
   </script>
 </body>
-</html>
+      </html>
