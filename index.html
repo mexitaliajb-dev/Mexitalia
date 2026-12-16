@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>MEXITALIA - نظام المطعم المتكامل</title>
+  <title>La Familia / MEXITALIA - نظام المطعم المتكامل</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
@@ -39,7 +39,7 @@
       overflow-x: hidden;
     }
 
-    /* ================= شاشة العرض المتحركة (Screensaver) ================= */
+    /* ================= 1. شاشة العرض المتحركة ================= */
     #showcaseScreen {
       position: fixed;
       inset: 0;
@@ -80,8 +80,8 @@
       position: absolute;
       inset: 0;
       background:
-        radial-gradient(circle at center, rgba(0,0,0,0.22) 0%, rgba(0,0,0,0.68) 100%),
-        linear-gradient(180deg, rgba(0,0,0,0.82) 0%, rgba(0,0,0,0.2) 40%, rgba(0,0,0,0.88) 100%);
+        radial-gradient(circle at center, rgba(0,0,0,0.25) 0%, rgba(0,0,0,0.72) 100%),
+        linear-gradient(180deg, rgba(0,0,0,0.82) 0%, rgba(0,0,0,0.22) 40%, rgba(0,0,0,0.9) 100%);
       z-index: 1;
     }
 
@@ -98,9 +98,9 @@
       font-family: 'Montserrat', sans-serif;
       font-size: clamp(1.8rem, 4.5vw, 2.8rem);
       font-weight: 800;
-      letter-spacing: 0.22em;
+      letter-spacing: 0.2em;
       color: #fff;
-      text-shadow: 0 2px 14px rgba(0,0,0,0.7);
+      text-shadow: 0 2px 14px rgba(0,0,0,0.75);
     }
 
     .brand-subtitle-show {
@@ -122,11 +122,11 @@
       text-align: center;
     }
 
-    .dish-info { transition: opacity 0.5s ease, transform 0.5s ease; }
+    .dish-info { transition: opacity 0.45s ease, transform 0.45s ease; }
     .dish-info.fade-out { opacity: 0; transform: translateY(14px); }
-    .dish-category-show { font-size: 1.2rem; color: var(--gold-soft); margin-bottom: 6px; }
-    .dish-name-show { font-size: clamp(2.2rem, 7vw, 4rem); font-weight: 800; color: #fff; margin-bottom: 12px; }
-    .dish-price-show { font-family: 'Montserrat', sans-serif; font-size: clamp(1.4rem, 3.8vw, 2.2rem); font-weight: 700; color: var(--gold); direction: ltr; }
+    .dish-category-show { font-size: 1.15rem; color: var(--gold-soft); margin-bottom: 6px; }
+    .dish-name-show { font-size: clamp(2rem, 6.5vw, 3.6rem); font-weight: 800; color: #fff; margin-bottom: 10px; }
+    .dish-price-show { font-family: 'Montserrat', sans-serif; font-size: clamp(1.35rem, 3.6vw, 2.1rem); font-weight: 700; color: var(--gold); direction: ltr; }
 
     .bottom-controls-show {
       position: absolute;
@@ -140,10 +140,10 @@
       gap: 10px;
     }
 
-    .dots-indicator { display: flex; gap: 7px; direction: ltr; }
+    .dots-indicator { display: flex; gap: 6px; direction: ltr; flex-wrap: wrap; justify-content: center; max-width: 90%; }
     .dot { width: 6px; height: 6px; border-radius: 999px; background: rgba(255,255,255,0.28); transition: all 0.35s ease; }
-    .dot.active { width: 28px; background: var(--gold); }
-    .tap-hint { font-size: 1rem; font-weight: 700; color: #fff; background: rgba(212,175,55,0.2); border: 1px solid var(--gold); padding: 8px 22px; border-radius: 99px; animation: pulseHint 2s infinite; }
+    .dot.active { width: 24px; background: var(--gold); }
+    .tap-hint { font-size: 1rem; font-weight: 700; color: #fff; background: rgba(212,175,55,0.22); border: 1px solid var(--gold); padding: 8px 22px; border-radius: 99px; animation: pulseHint 2s infinite; }
 
     @keyframes pulseHint {
       0%, 100% { transform: scale(1); }
@@ -163,7 +163,7 @@
       z-index: 100;
     }
 
-    .brand h1 { font-family: 'Montserrat', sans-serif; font-size: 20px; color: var(--gold); letter-spacing: 2px; }
+    .brand h1 { font-family: 'Montserrat', sans-serif; font-size: 20px; color: var(--gold); letter-spacing: 1.5px; }
     .brand p { font-size: 11px; color: var(--muted); }
 
     main {
@@ -264,7 +264,7 @@
     .badge-free { background: rgba(48, 164, 108, 0.18); color: #30a46c; }
     .badge-busy { background: rgba(229, 72, 77, 0.25); color: #ff7b7f; }
 
-    /* ================= شاشة الطاولة المفتوحة (عرض الطلب الحالي + زر إضافة آيتم) ================= */
+    /* ================= شاشة الطاولة المفتوحة ================= */
     .overlay-screen {
       display: none;
       position: fixed;
@@ -323,10 +323,10 @@
       gap: 8px;
     }
 
-    /* ================= شاشة اختيار الأصناف (التصنيفات يسار + المنيو) ================= */
+    /* ================= شاشة اختيار الأصناف (التصنيفات + المنيو) ================= */
     .menu-picker-body {
       display: grid;
-      grid-template-columns: 1fr 165px;
+      grid-template-columns: 1fr 170px;
       flex: 1;
       overflow: hidden;
     }
@@ -354,11 +354,11 @@
       background: var(--card);
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 11px 10px;
+      padding: 10px 8px;
       border-radius: 8px;
       text-align: center;
       font-weight: 700;
-      font-size: 13px;
+      font-size: 12px;
       cursor: pointer;
       transition: 0.2s;
     }
@@ -381,7 +381,7 @@
 
     .dish-card img {
       width: 100%;
-      height: 95px;
+      height: 92px;
       object-fit: cover;
     }
 
@@ -394,7 +394,8 @@
       justify-content: space-between;
     }
 
-    .dish-card-body h4 { font-size: 13px; font-weight: 700; }
+    .dish-card-body h4 { font-size: 13px; font-weight: 700; line-height: 1.3; }
+    .dish-card-body .sub-cat { font-size: 11px; color: var(--muted); }
     .dish-card-body .price { color: var(--gold); font-weight: 700; font-size: 13px; }
 
     /* ================= البطاقات والجداول ================= */
@@ -420,7 +421,7 @@
     }
 
     table { width: 100%; border-collapse: collapse; }
-    th, td { padding: 11px; text-align: right; border-bottom: 1px solid var(--border); font-size: 13px; }
+    th, td { padding: 10px; text-align: right; border-bottom: 1px solid var(--border); font-size: 13px; }
     th { color: var(--muted); }
 
     .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
@@ -529,8 +530,8 @@
     <div class="vignette-overlay"></div>
 
     <div class="top-header-show">
-      <div class="brand-title-show">MEXITALIA</div>
-      <div class="brand-subtitle-show">مطبخ مكسيكي &nbsp;·&nbsp; إيطالي</div>
+      <div class="brand-title-show">LA FAMILIA</div>
+      <div class="brand-subtitle-show">Mediterranean · Italian · Mexican Cuisine</div>
     </div>
 
     <div class="center-content-show">
@@ -550,7 +551,7 @@
   <!-- ================= 2. الهيدر العلوي ================= -->
   <header class="app-header">
     <div class="brand">
-      <h1>MEXITALIA</h1>
+      <h1>LA FAMILIA</h1>
       <p>نظام إدارة المطعم والكاشير</p>
     </div>
     <button class="btn btn-outline btn-sm" onclick="openShowcase()">شاشة العرض</button>
@@ -582,17 +583,18 @@
     <!-- قسم إدارة المنيو -->
     <section id="menu" class="section">
       <div class="section-header">
-        <h2>إدارة المنيو والأصناف</h2>
+        <h2>إدارة المنيو والأصناف (<span id="menuCountLabel">0</span> صنف)</h2>
+        <button class="btn btn-outline btn-sm" onclick="resetMenuToDefault()">استعادة المنيو الكامل</button>
       </div>
       <div class="card">
         <div class="form-grid">
           <div class="form-group">
             <label>اسم الصنف</label>
-            <input type="text" id="newItemName" class="form-control" placeholder="مثال: بيتزا بيبروني">
+            <input type="text" id="newItemName" class="form-control" placeholder="مثال: Pepperoni Pizza">
           </div>
           <div class="form-group">
             <label>التصنيف</label>
-            <input type="text" id="newItemCat" class="form-control" placeholder="مثال: بيتزا">
+            <input type="text" id="newItemCat" class="form-control" placeholder="مثال: Pizza">
           </div>
           <div class="form-group">
             <label>السعر (RM)</label>
@@ -609,6 +611,7 @@
         <table>
           <thead>
             <tr>
+              <th>كود</th>
               <th>الصنف</th>
               <th>التصنيف</th>
               <th>السعر (RM)</th>
@@ -721,7 +724,7 @@
     </section>
   </main>
 
-  <!-- ================= 4. شاشة الطاولة المفتوحة (الطلب + زر إضافة آيتم) ================= -->
+  <!-- ================= 4. شاشة الطاولة المفتوحة ================= -->
   <div class="overlay-screen" id="tableDetailOverlay">
     <div class="overlay-header">
       <div>
@@ -754,7 +757,7 @@
     </div>
   </div>
 
-  <!-- ================= 5. شاشة المنيو لاختيار الأصناف (التصنيفات على اليسار + الأصناف) ================= -->
+  <!-- ================= 5. شاشة المنيو لاختيار الأصناف ================= -->
   <div class="overlay-screen" id="menuPickerOverlay" style="z-index: 600;">
     <div class="overlay-header">
       <div>
@@ -765,9 +768,7 @@
     </div>
 
     <div class="menu-picker-body">
-      <!-- الأصناف -->
       <div class="picker-items-area" id="pickerItemsGrid"></div>
-      <!-- التصنيفات على الشمال -->
       <div class="picker-cats-sidebar" id="pickerCatsSidebar"></div>
     </div>
   </div>
@@ -814,15 +815,110 @@
   </nav>
 
   <script>
-    /* ================= البيانات الافتراضية ================= */
+    const imgs = {
+      soup: "https://images.unsplash.com/photo-1547592166-23ac45744acd?auto=format&fit=crop&w=800&q=80",
+      salad: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=800&q=80",
+      fries: "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=800&q=80",
+      snacks: "https://images.unsplash.com/photo-1562967914-608f82629710?auto=format&fit=crop&w=800&q=80",
+      nachos: "https://images.unsplash.com/photo-1513456852971-30c0b8199d4d?auto=format&fit=crop&w=800&q=80",
+      antipasti: "https://images.unsplash.com/photo-1541014741259-de529411b96a?auto=format&fit=crop&w=800&q=80",
+      tortillas: "https://images.unsplash.com/photo-1565299585323-38d6b0865b47?auto=format&fit=crop&w=800&q=80",
+      tacos: "https://images.unsplash.com/photo-1551504734-5ee1c4a1479b?auto=format&fit=crop&w=800&q=80",
+      pasta: "https://images.unsplash.com/photo-1645112411341-6c4fd023714a?auto=format&fit=crop&w=800&q=80",
+      pizza: "https://images.unsplash.com/photo-1574071318508-1cdbab80d002?auto=format&fit=crop&w=800&q=80"
+    };
+
     const defaultMenu = [
-      { id: 1, category: "شوربات", name: "شوربة المشروم", price: 18.00, image: "https://images.unsplash.com/photo-1547592166-23ac45744acd?auto=format&fit=crop&w=800&q=80" },
-      { id: 2, category: "مقبلات", name: "ناتشوز سوبريم", price: 24.00, image: "https://images.unsplash.com/photo-1513456852971-30c0b8199d4d?auto=format&fit=crop&w=800&q=80" },
-      { id: 3, category: "بيتزا", name: "بيتزا مارغريتا", price: 28.00, image: "https://images.unsplash.com/photo-1574071318508-1cdbab80d002?auto=format&fit=crop&w=800&q=80" },
-      { id: 4, category: "تاكو", name: "تاكو اللحم المشوي", price: 26.00, image: "https://images.unsplash.com/photo-1551504734-5ee1c4a1479b?auto=format&fit=crop&w=800&q=80" },
-      { id: 5, category: "باستا", name: "فيتوتشيني ألفريدو", price: 29.00, image: "https://images.unsplash.com/photo-1645112411341-6c4fd023714a?auto=format&fit=crop&w=800&q=80" },
-      { id: 6, category: "برجر", name: "برجر دجاج كريسبي", price: 22.00, image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=800&q=80" },
-      { id: 7, category: "مشروبات", name: "موهيتو ليمون ونعناع", price: 12.00, image: "https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=800&q=80" }
+      // Soup
+      { id: 201, code: "201", category: "Soup", name: "Mushroom Soup", price: 18.00, image: imgs.soup },
+      { id: 202, code: "202", category: "Soup", name: "Lamb Soup", price: 22.00, image: imgs.soup },
+
+      // Salads
+      { id: 301, code: "301", category: "Salads", name: "Mexican Salad", price: 21.00, image: imgs.salad },
+      { id: 302, code: "302", category: "Salads", name: "Fattoush Salad", price: 22.00, image: imgs.salad },
+      { id: 303, code: "303", category: "Salads", name: "Caesar Salad", price: 22.00, image: imgs.salad },
+
+      // Fries
+      { id: 501, code: "501", category: "Fries", name: "French Fries", price: 12.00, image: imgs.fries },
+      { id: 502, code: "502", category: "Fries", name: "Peri Peri Fries", price: 14.00, image: imgs.fries },
+      { id: 503, code: "503", category: "Fries", name: "Cheesy Fries", price: 22.00, image: imgs.fries },
+      { id: 504, code: "504", category: "Fries", name: "Cheesy Beef Fries", price: 26.00, image: imgs.fries },
+
+      // Snacks
+      { id: 505, code: "505", category: "Snacks", name: "Chicken Wings (5 Pcs)", price: 18.00, image: imgs.snacks },
+      { id: 1602, code: "1602", category: "Snacks", name: "Chicken Nuggets", price: 12.00, image: imgs.snacks },
+      { id: 1601, code: "1601", category: "Snacks", name: "Chicken Popcorn", price: 12.00, image: imgs.snacks },
+      { id: 506, code: "506", category: "Snacks", name: "Calamari", price: 38.00, image: imgs.snacks },
+
+      // Nachos
+      { id: 507, code: "507", category: "Nachos", name: "Nachos Classic", price: 26.00, image: imgs.nachos },
+      { id: 508, code: "508", category: "Nachos", name: "Nachos Beef", price: 39.00, image: imgs.nachos },
+      { id: 509, code: "509", category: "Nachos", name: "Nachos Chicken", price: 34.00, image: imgs.nachos },
+      { id: 510, code: "510", category: "Nachos", name: "Nachos Cheese", price: 35.00, image: imgs.nachos },
+
+      // Antipasti
+      { id: 401, code: "401", category: "Antipasti", name: "Jalapeno Poppers", price: 22.00, image: imgs.antipasti },
+      { id: 402, code: "402", category: "Antipasti", name: "Garlic Prawn", price: 34.00, image: imgs.antipasti },
+      { id: 403, code: "403", category: "Antipasti", name: "Mussels in Cilantro", price: 28.00, image: imgs.antipasti },
+      { id: 404, code: "404", category: "Antipasti", name: "Garlic Mushroom", price: 22.00, image: imgs.antipasti },
+      { id: 405, code: "405", category: "Antipasti", name: "Bruschetta Pomodoro", price: 14.00, image: imgs.antipasti },
+      { id: 406, code: "406", category: "Antipasti", name: "Bruschetta Funghi", price: 20.00, image: imgs.antipasti },
+      { id: 407, code: "407", category: "Antipasti", name: "Bruschetta Aglio", price: 16.00, image: imgs.antipasti },
+      { id: 409, code: "409", category: "Antipasti", name: "Guacamole", price: 16.00, image: imgs.antipasti },
+
+      // Tortillas (Quesadillas, Burritos, Enchilada, Sizzling Fajita)
+      { id: 701, code: "701", category: "Tortillas", name: "Quesadilla Chicken", price: 30.00, image: imgs.tortillas },
+      { id: 702, code: "702", category: "Tortillas", name: "Quesadilla Beef", price: 36.00, image: imgs.tortillas },
+      { id: 703, code: "703", category: "Tortillas", name: "Quesadilla Prawn", price: 34.00, image: imgs.tortillas },
+      { id: 704, code: "704", category: "Tortillas", name: "Quesadilla Vegetable", price: 24.00, image: imgs.tortillas },
+      { id: 705, code: "705", category: "Tortillas", name: "Quesadilla Cheese", price: 22.00, image: imgs.tortillas },
+      { id: 706, code: "706", category: "Tortillas", name: "Burrito Chicken", price: 32.00, image: imgs.tortillas },
+      { id: 707, code: "707", category: "Tortillas", name: "Burrito Beef", price: 36.00, image: imgs.tortillas },
+      { id: 708, code: "708", category: "Tortillas", name: "Burrito Prawn", price: 34.00, image: imgs.tortillas },
+      { id: 709, code: "709", category: "Tortillas", name: "Burrito Vegetable", price: 24.00, image: imgs.tortillas },
+      { id: 714, code: "714", category: "Tortillas", name: "Enchilada Chicken", price: 32.00, image: imgs.tortillas },
+      { id: 715, code: "715", category: "Tortillas", name: "Enchilada Beef", price: 36.00, image: imgs.tortillas },
+      { id: 716, code: "716", category: "Tortillas", name: "Enchilada Prawn", price: 34.00, image: imgs.tortillas },
+      { id: 717, code: "717", category: "Tortillas", name: "Sizzling Fajita Chicken", price: 28.00, image: imgs.tortillas },
+      { id: 718, code: "718", category: "Tortillas", name: "Sizzling Fajita Beef", price: 34.00, image: imgs.tortillas },
+      { id: 719, code: "719", category: "Tortillas", name: "Sizzling Fajita Prawn", price: 32.00, image: imgs.tortillas },
+      { id: 720, code: "720", category: "Tortillas", name: "Sizzling Fajita Vegetable", price: 22.00, image: imgs.tortillas },
+
+      // Tacos
+      { id: 601, code: "601", category: "Tacos", name: "Tacos Chicken", price: 28.00, image: imgs.tacos },
+      { id: 602, code: "602", category: "Tacos", name: "Tacos Beef", price: 32.00, image: imgs.tacos },
+      { id: 603, code: "603", category: "Tacos", name: "Tacos Prawn", price: 34.00, image: imgs.tacos },
+      { id: 604, code: "604", category: "Tacos", name: "Tacos Vegetable", price: 22.00, image: imgs.tacos },
+
+      // Pasta
+      { id: 801, code: "801", category: "Pasta", name: "Tagliatelle Alfredo", price: 35.00, image: imgs.pasta },
+      { id: 802, code: "802", category: "Pasta", name: "Tagliatelle Gamberi", price: 38.00, image: imgs.pasta },
+      { id: 803, code: "803", category: "Pasta", name: "Linguine Bolognese", price: 39.00, image: imgs.pasta },
+      { id: 805, code: "805", category: "Pasta", name: "Penne Arrabiata", price: 29.00, image: imgs.pasta },
+      { id: 806, code: "806", category: "Pasta", name: "Lasagna", price: 36.00, image: imgs.pasta },
+      { id: 807, code: "807", category: "Pasta", name: "Spaghetti Aglio Olio", price: 36.00, image: imgs.pasta },
+      { id: 808, code: "808", category: "Pasta", name: "Spaghetti Squid Ink", price: 42.00, image: imgs.pasta },
+      { id: 809, code: "809", category: "Pasta", name: "Spaghetti Carbonara", price: 38.00, image: imgs.pasta },
+      { id: 810, code: "810", category: "Pasta", name: "Ravioli Alla Pomodoro", price: 40.00, image: imgs.pasta },
+      { id: 811, code: "811", category: "Pasta", name: "Ravioli Alfunghi", price: 42.00, image: imgs.pasta },
+      { id: 812, code: "812", category: "Pasta", name: "Al Frutti Di Mare", price: 52.00, image: imgs.pasta },
+
+      // Pizza White Sauce
+      { id: 1001, code: "1001", category: "Pizza White Sauce", name: "Quattro Fromaggi", price: 48.00, image: imgs.pizza },
+      { id: 1002, code: "1002", category: "Pizza White Sauce", name: "Alfredo Pizza", price: 42.00, image: imgs.pizza },
+      { id: 1003, code: "1003", category: "Pizza White Sauce", name: "Salmon Pizza", price: 55.00, image: imgs.pizza },
+      { id: 1004, code: "1004", category: "Pizza White Sauce", name: "Polo Pizza", price: 43.00, image: imgs.pizza },
+      { id: 1005, code: "1005", category: "Pizza White Sauce", name: "Salami Pizza", price: 48.00, image: imgs.pizza },
+
+      // Pizza Classic
+      { id: 901, code: "901", category: "Pizza", name: "Margherita", price: 36.00, image: imgs.pizza },
+      { id: 902, code: "902", category: "Pizza", name: "Pepperoni", price: 42.00, image: imgs.pizza },
+      { id: 903, code: "903", category: "Pizza", name: "Olive", price: 44.00, image: imgs.pizza },
+      { id: 904, code: "904", category: "Pizza", name: "Vegetarian", price: 36.00, image: imgs.pizza },
+      { id: 905, code: "905", category: "Pizza", name: "Bolognese", price: 44.00, image: imgs.pizza },
+      { id: 906, code: "906", category: "Pizza", name: "Tonno", price: 36.00, image: imgs.pizza },
+      { id: 909, code: "909", category: "Pizza", name: "Mexicano", price: 42.00, image: imgs.pizza },
+      { id: 910, code: "910", category: "Pizza", name: "Salami", price: 42.00, image: imgs.pizza }
     ];
 
     function buildDefaultTables() {
@@ -836,7 +932,7 @@
       return list;
     }
 
-    let state = JSON.parse(localStorage.getItem('mexitalia_v3')) || {
+    let state = JSON.parse(localStorage.getItem('lafamilia_pos_v5')) || {
       password: "1234",
       menu: defaultMenu,
       tables: buildDefaultTables(),
@@ -857,7 +953,7 @@
     let pendingTab = null;
 
     function saveState() {
-      localStorage.setItem('mexitalia_v3', JSON.stringify(state));
+      localStorage.setItem('lafamilia_pos_v5', JSON.stringify(state));
     }
 
     /* ================= شاشة العرض المتحركة ================= */
@@ -873,7 +969,7 @@
       const nextLayer = activeLayer === 'A' ? bgB : bgA;
       const prevLayer = activeLayer === 'A' ? bgA : bgB;
 
-      nextLayer.style.backgroundImage = `url('${item.image || defaultMenu[0].image}')`;
+      nextLayer.style.backgroundImage = `url('${item.image || imgs.pizza}')`;
       nextLayer.classList.remove('active');
       void nextLayer.offsetWidth;
       nextLayer.classList.add('active');
@@ -887,15 +983,16 @@
         document.getElementById('dishName').textContent = item.name;
         document.getElementById('dishPrice').textContent = `RM ${Number(item.price).toFixed(2)}`;
         info.classList.remove('fade-out');
-      }, 280);
+      }, 240);
 
       const dots = document.getElementById('dotsContainer');
       dots.innerHTML = '';
-      state.menu.forEach((_, i) => {
+      const dotCount = Math.min(state.menu.length, 20);
+      for (let i = 0; i < dotCount; i++) {
         const d = document.createElement('span');
-        d.className = 'dot' + (i === (idx % state.menu.length) ? ' active' : '');
+        d.className = 'dot' + (i === ((idx % state.menu.length) % dotCount) ? ' active' : '');
         dots.appendChild(d);
-      });
+      }
     }
 
     function startShowcase() {
@@ -904,7 +1001,7 @@
       slideTimer = setInterval(() => {
         slideIndex = (slideIndex + 1) % state.menu.length;
         showSlide(slideIndex);
-      }, 5000);
+      }, 4500);
     }
 
     function enterSystem() {
@@ -952,7 +1049,7 @@
       renderAll();
     }
 
-    /* ================= بطاقات الطاولات (20 طاولة + 10 تيك أواي) ================= */
+    /* ================= بطاقات الطاولات ================= */
     function renderTables() {
       const dineInGrid = document.getElementById('dineInGrid');
       const takeawayGrid = document.getElementById('takeawayGrid');
@@ -977,7 +1074,7 @@
       });
     }
 
-    /* ================= شاشة الطاولة المفتوحة وإضافة الآيتم ================= */
+    /* ================= شاشة الطاولة المفتوحة ================= */
     function getActiveTable() {
       return state.tables.find(t => t.id === activeTableId);
     }
@@ -1064,7 +1161,7 @@
       renderTableOrderList();
     }
 
-    /* ================= شاشة اختيار الأصناف (التصنيفات يسار + المنيو) ================= */
+    /* ================= شاشة اختيار الأصناف ================= */
     function openMenuPicker() {
       const table = getActiveTable();
       if (!table) return;
@@ -1086,7 +1183,7 @@
       const sidebar = document.getElementById('pickerCatsSidebar');
       const cats = ['الكل', ...new Set(state.menu.map(m => m.category))];
       sidebar.innerHTML = cats.map(c => `
-        <button class="cat-btn ${c === activeCategory ? 'active' : ''}" onclick="selectPickerCategory('${c}')">${c}</button>
+        <button class="cat-btn ${c === activeCategory ? 'active' : ''}" onclick="selectPickerCategory('${c.replace(/'/g, "\\'")}')">${c}</button>
       `).join('');
     }
 
@@ -1101,9 +1198,10 @@
       const items = activeCategory === 'الكل' ? state.menu : state.menu.filter(m => m.category === activeCategory);
       grid.innerHTML = items.map(item => `
         <div class="dish-card">
-          <img src="${item.image || defaultMenu[0].image}" alt="${item.name}">
+          <img src="${item.image || imgs.pizza}" alt="${item.name}">
           <div class="dish-card-body">
             <div>
+              <div class="sub-cat">${item.code ? `#${item.code} · ` : ''}${item.category}</div>
               <h4>${item.name}</h4>
               <div class="price">RM ${Number(item.price).toFixed(2)}</div>
             </div>
@@ -1207,9 +1305,11 @@
 
     /* ================= إدارة المنيو ================= */
     function renderMenuTable() {
+      document.getElementById('menuCountLabel').textContent = state.menu.length;
       const tbody = document.getElementById('menuTableBody');
       tbody.innerHTML = state.menu.map((item, idx) => `
         <tr>
+          <td>${item.code || '-'}</td>
           <td>${item.name}</td>
           <td>${item.category}</td>
           <td>RM ${Number(item.price).toFixed(2)}</td>
@@ -1220,12 +1320,12 @@
 
     function addMenuItem() {
       const name = document.getElementById('newItemName').value.trim();
-      const category = document.getElementById('newItemCat').value.trim() || 'عام';
+      const category = document.getElementById('newItemCat').value.trim() || 'General';
       const price = parseFloat(document.getElementById('newItemPrice').value);
-      const image = document.getElementById('newItemImg').value.trim() || defaultMenu[0].image;
+      const image = document.getElementById('newItemImg').value.trim() || imgs.pizza;
 
       if (!name || isNaN(price)) return alert("يرجى إدخال اسم الصنف والسعر.");
-      state.menu.push({ id: Date.now(), name, category, price, image });
+      state.menu.push({ id: Date.now(), code: String(Math.floor(100 + Math.random() * 899)), name, category, price, image });
       document.getElementById('newItemName').value = '';
       document.getElementById('newItemPrice').value = '';
       saveState();
@@ -1236,6 +1336,14 @@
       state.menu.splice(idx, 1);
       saveState();
       renderAll();
+    }
+
+    function resetMenuToDefault() {
+      if (confirm("استعادة القائمة الكاملة من صور La Familia؟")) {
+        state.menu = JSON.parse(JSON.stringify(defaultMenu));
+        saveState();
+        renderAll();
+      }
     }
 
     /* ================= التقارير ================= */
@@ -1280,7 +1388,7 @@
         const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(tableUrl)}`;
         qrGrid.innerHTML += `
           <div class="qr-card">
-            <h3>MEXITALIA</h3>
+            <h3>LA FAMILIA</h3>
             <p style="font-weight:700; margin-top:4px;">${t.name}</p>
             <img src="${qrSrc}" alt="QR ${t.name}">
             <p style="font-size:11px; color:#555;">امسح الكود للطلب</p>
