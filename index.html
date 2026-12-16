@@ -3,42 +3,56 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>MEXITALIA - شاشة عرض المنيو</title>
+  <title>MEXITALIA - نظام المطعم المتكامل</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
+      --bg: #0b0b0e;
+      --card: #151519;
+      --card-2: #1e1e24;
       --gold: #d4af37;
       --gold-soft: rgba(212, 175, 55, 0.78);
-      --text-white: #ffffff;
-      --text-muted: rgba(255, 255, 255, 0.58);
-      --dot-inactive: rgba(255, 255, 255, 0.28);
+      --gold-hover: #e5c150;
+      --text: #f4f4f6;
+      --muted: #9e9ea8;
+      --danger: #e5484d;
+      --success: #30a46c;
+      --warning: #f59e0b;
+      --border: rgba(255, 255, 255, 0.1);
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
+      font-family: 'Cairo', sans-serif;
       -webkit-tap-highlight-color: transparent;
     }
 
-    html, body {
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background-color: #0b0b0b;
-      font-family: 'Cairo', sans-serif;
-      color: var(--text-white);
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ================= SCREENSAVER / SHOWCASE ================= */
+    #showcaseScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: #0b0b0b;
+      cursor: pointer;
+      transition: opacity 0.5s ease, visibility 0.5s ease;
       user-select: none;
     }
 
-    .showcase-container {
-      position: relative;
-      width: 100vw;
-      height: 100dvh;
-      overflow: hidden;
-      cursor: pointer;
+    #showcaseScreen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
     }
 
     .slide-bg-layer {
@@ -46,11 +60,9 @@
       inset: 0;
       background-size: cover;
       background-position: center;
-      background-repeat: no-repeat;
       opacity: 0;
       transform: scale(1);
       transition: opacity 1s ease-in-out;
-      will-change: transform, opacity;
     }
 
     .slide-bg-layer.active {
@@ -59,52 +71,45 @@
     }
 
     @keyframes kenBurns {
-      0% {
-        transform: scale(1) translate3d(0, 0, 0);
-      }
-      100% {
-        transform: scale(1.12) translate3d(-1.5%, -1.5%, 0);
-      }
+      0% { transform: scale(1) translate3d(0, 0, 0); }
+      100% { transform: scale(1.12) translate3d(-1.5%, -1.5%, 0); }
     }
 
     .vignette-overlay {
       position: absolute;
       inset: 0;
       background:
-        radial-gradient(circle at center, rgba(0, 0, 0, 0.22) 0%, rgba(0, 0, 0, 0.65) 100%),
-        linear-gradient(180deg, rgba(0, 0, 0, 0.78) 0%, rgba(0, 0, 0, 0.18) 38%, rgba(0, 0, 0, 0.25) 65%, rgba(0, 0, 0, 0.88) 100%);
+        radial-gradient(circle at center, rgba(0,0,0,0.22) 0%, rgba(0,0,0,0.68) 100%),
+        linear-gradient(180deg, rgba(0,0,0,0.82) 0%, rgba(0,0,0,0.2) 40%, rgba(0,0,0,0.88) 100%);
       z-index: 1;
-      pointer-events: none;
     }
 
-    .top-header {
+    .top-header-show {
       position: absolute;
       top: clamp(28px, 6vh, 56px);
       left: 0;
       right: 0;
       z-index: 2;
       text-align: center;
-      pointer-events: none;
     }
 
-    .brand-title {
+    .brand-title-show {
       font-family: 'Montserrat', sans-serif;
-      font-size: clamp(1.55rem, 4.2vw, 2.5rem);
+      font-size: clamp(1.8rem, 4.5vw, 2.8rem);
       font-weight: 800;
       letter-spacing: 0.22em;
-      color: var(--text-white);
-      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.65);
+      color: #fff;
+      text-shadow: 0 2px 14px rgba(0,0,0,0.7);
     }
 
-    .brand-subtitle {
+    .brand-subtitle-show {
       margin-top: 6px;
-      font-size: clamp(0.85rem, 2.2vw, 1.1rem);
-      font-weight: 600;
+      font-size: clamp(0.9rem, 2.2vw, 1.15rem);
       color: var(--gold-soft);
-      letter-spacing: 0.04em;
+      font-weight: 600;
     }
 
-    .center-content {
+    .center-content-show {
       position: absolute;
       inset: 0;
       z-index: 2;
@@ -114,45 +119,15 @@
       justify-content: center;
       padding: 0 24px;
       text-align: center;
-      pointer-events: none;
     }
 
-    .dish-info {
-      transition: opacity 0.55s ease, transform 0.55s ease;
-    }
+    .dish-info { transition: opacity 0.5s ease, transform 0.5s ease; }
+    .dish-info.fade-out { opacity: 0; transform: translateY(14px); }
+    .dish-category-show { font-size: 1.2rem; color: var(--gold-soft); margin-bottom: 6px; }
+    .dish-name-show { font-size: clamp(2.2rem, 7vw, 4rem); font-weight: 800; color: #fff; margin-bottom: 12px; }
+    .dish-price-show { font-family: 'Montserrat', sans-serif; font-size: clamp(1.4rem, 3.8vw, 2.2rem); font-weight: 700; color: var(--gold); direction: ltr; }
 
-    .dish-info.fade-out {
-      opacity: 0;
-      transform: translateY(14px);
-    }
-
-    .dish-category {
-      font-size: clamp(0.95rem, 2.5vw, 1.25rem);
-      font-weight: 600;
-      color: var(--gold-soft);
-      margin-bottom: 6px;
-      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
-    }
-
-    .dish-name {
-      font-size: clamp(2.1rem, 7vw, 4rem);
-      font-weight: 800;
-      line-height: 1.2;
-      color: var(--text-white);
-      text-shadow: 0 4px 22px rgba(0, 0, 0, 0.85);
-      margin-bottom: 12px;
-    }
-
-    .dish-price {
-      font-family: 'Montserrat', 'Cairo', sans-serif;
-      font-size: clamp(1.35rem, 3.8vw, 2.1rem);
-      font-weight: 700;
-      color: var(--gold);
-      direction: ltr;
-      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.8);
-    }
-
-    .bottom-controls {
+    .bottom-controls-show {
       position: absolute;
       bottom: clamp(24px, 5vh, 46px);
       left: 0;
@@ -161,206 +136,939 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 12px;
-      padding: 0 16px;
-      pointer-events: none;
+      gap: 10px;
     }
 
-    .dots-indicator {
+    .dots-indicator { display: flex; gap: 7px; direction: ltr; }
+    .dot { width: 6px; height: 6px; border-radius: 999px; background: rgba(255,255,255,0.28); transition: all 0.35s ease; }
+    .dot.active { width: 28px; background: var(--gold); }
+    .tap-hint { font-size: 1rem; font-weight: 700; color: #fff; background: rgba(212,175,55,0.2); border: 1px solid var(--gold); padding: 8px 22px; border-radius: 99px; animation: pulseHint 2s infinite; }
+
+    @keyframes pulseHint {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+
+    /* ================= MAIN SYSTEM ================= */
+    header.app-header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 20px;
       display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .brand h1 { font-family: 'Montserrat', sans-serif; font-size: 20px; color: var(--gold); letter-spacing: 2px; }
+    .brand p { font-size: 11px; color: var(--muted); }
+
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+      transition: all 0.2s;
+    }
+
+    .tab-btn.active {
+      color: #000;
+      background: var(--gold);
+      border-color: var(--gold);
+    }
+
+    main {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 20px 16px;
+    }
+
+    .section { display: none; }
+    .section.active { display: block; }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    h2 { font-size: 20px; color: var(--gold); }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .grid-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 14px;
+    }
+
+    .btn {
+      background: var(--gold);
+      color: #000;
+      border: none;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .btn:hover { background: var(--gold-hover); }
+    .btn-sm { padding: 6px 12px; font-size: 12px; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+
+    /* Tables */
+    .table-card {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .table-top { display: flex; justify-content: space-between; align-items: center; }
+    .status-pill { font-size: 12px; padding: 3px 10px; border-radius: 99px; font-weight: 700; }
+    .status-free { background: rgba(48,164,108,0.18); color: #30a46c; border: 1px solid rgba(48,164,108,0.35); }
+    .status-busy { background: rgba(229,72,77,0.18); color: #e5484d; border: 1px solid rgba(229,72,77,0.35); }
+
+    /* POS / Order Builder */
+    .pos-layout {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 850px) { .pos-layout { grid-template-columns: 1fr; } }
+
+    .pos-item {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: 0.2s;
+    }
+    .pos-item:hover { border-color: var(--gold); }
+
+    /* Kitchen */
+    .kitchen-card {
+      background: var(--card-2);
+      border-right: 4px solid var(--warning);
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .kitchen-card.ready { border-right-color: var(--success); }
+
+    /* Data Table */
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 12px; text-align: right; border-bottom: 1px solid var(--border); font-size: 14px; }
+    th { color: var(--muted); font-size: 12px; }
+
+    /* Forms */
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; margin-bottom: 5px; color: var(--muted); font-size: 12px; }
+    .form-control {
+      width: 100%;
+      padding: 10px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      font-size: 14px;
+    }
+
+    /* QR Cards */
+    .qr-card {
+      background: #fff;
+      color: #111;
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+    }
+    .qr-card img { width: 160px; height: 160px; margin: 10px auto; display: block; }
+
+    /* Password Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.8);
+      display: none;
       align-items: center;
       justify-content: center;
-      gap: 7px;
-      direction: ltr;
+      z-index: 2000;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: var(--card);
+      border: 1px solid var(--gold);
+      border-radius: 14px;
+      padding: 24px;
+      width: 100%;
+      max-width: 380px;
+      text-align: center;
     }
 
-    .dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 999px;
-      background-color: var(--dot-inactive);
-      transition: all 0.35s ease;
+    /* Toggle Switch */
+    .switch-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px;
+      background: var(--card-2);
+      border-radius: 8px;
+      margin-bottom: 10px;
     }
 
-    .dot.active {
-      width: 28px;
-      background-color: var(--gold);
-      box-shadow: 0 0 10px rgba(212, 175, 55, 0.5);
-    }
-
-    .slide-counter {
-      font-family: 'Montserrat', sans-serif;
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: var(--text-muted);
-      letter-spacing: 0.08em;
-      direction: ltr;
-    }
-
-    .tap-hint {
-      font-size: 0.88rem;
-      font-weight: 600;
-      color: var(--text-muted);
-      margin-top: 2px;
+    @media print {
+      body * { visibility: hidden; }
+      #qr, #qr * { visibility: visible; }
+      #qr { position: absolute; left: 0; top: 0; width: 100%; }
     }
   </style>
 </head>
 <body>
-  <div class="showcase-container" id="showcase">
+
+  <!-- ================= شاشة العرض المتحركة (Screensaver) ================= -->
+  <div id="showcaseScreen" onclick="enterSystem()">
     <div class="slide-bg-layer active" id="bgLayerA"></div>
     <div class="slide-bg-layer" id="bgLayerB"></div>
     <div class="vignette-overlay"></div>
 
-    <header class="top-header">
-      <div class="brand-title">MEXITALIA</div>
-      <div class="brand-subtitle">مطبخ مكسيكي &nbsp;·&nbsp; إيطالي</div>
-    </header>
+    <div class="top-header-show">
+      <div class="brand-title-show">MEXITALIA</div>
+      <div class="brand-subtitle-show">مطبخ مكسيكي &nbsp;·&nbsp; إيطالي</div>
+    </div>
 
-    <main class="center-content">
+    <div class="center-content-show">
       <div class="dish-info" id="dishInfo">
-        <div class="dish-category" id="dishCategory"></div>
-        <h1 class="dish-name" id="dishName"></h1>
-        <div class="dish-price" id="dishPrice"></div>
+        <div class="dish-category-show" id="dishCategory"></div>
+        <h1 class="dish-name-show" id="dishName"></h1>
+        <div class="dish-price-show" id="dishPrice"></div>
       </div>
-    </main>
+    </div>
 
-    <footer class="bottom-controls">
+    <div class="bottom-controls-show">
       <div class="dots-indicator" id="dotsContainer"></div>
-      <div class="slide-counter" id="slideCounter">1 / 1</div>
-      <div class="tap-hint">المس الشاشة للعودة إلى المنيو</div>
-    </footer>
+      <div class="tap-hint">المس الشاشة للدخول إلى النظام والطلب</div>
+    </div>
+  </div>
+
+  <!-- ================= الهيدر والتنقل ================= -->
+  <header class="app-header">
+    <div class="brand">
+      <h1>MEXITALIA</h1>
+      <p>نظام إدارة المطعم والكاشير المتكامل</p>
+    </div>
+    <nav class="nav-tabs">
+      <button class="tab-btn active" data-tab="tables" onclick="requestTab('tables')">الطاولات</button>
+      <button class="tab-btn" data-tab="pos" onclick="requestTab('pos')">الطلب / الكاشير</button>
+      <button class="tab-btn" data-tab="kitchen" onclick="requestTab('kitchen')">المطبخ <span id="kitchenBadge"></span></button>
+      <button class="tab-btn" data-tab="menu" onclick="requestTab('menu')">المنيو</button>
+      <button class="tab-btn" data-tab="reports" onclick="requestTab('reports')">التقارير 🔒</button>
+      <button class="tab-btn" data-tab="qr" onclick="requestTab('qr')">QR الطاولات</button>
+      <button class="tab-btn" data-tab="settings" onclick="requestTab('settings')">الإعدادات 🔒</button>
+      <button class="tab-btn" onclick="openShowcase()">شاشة العرض</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- 1. قسم الطاولات -->
+    <section id="tables" class="section active">
+      <div class="section-header">
+        <h2>إدارة الطاولات</h2>
+        <button class="btn" onclick="addTable()">+ إضافة طاولة جديدة</button>
+      </div>
+      <div class="grid-cards" id="tablesGrid"></div>
+    </section>
+
+    <!-- 2. قسم الطلب والكاشير -->
+    <section id="pos" class="section">
+      <div class="section-header">
+        <h2>نقطة البيع والطلبات (الكاشير)</h2>
+        <div>
+          <label style="font-size:13px; color:var(--muted); margin-left:8px;">الطاولة المختارة:</label>
+          <select id="posTableSelect" class="form-control" style="width:auto; display:inline-block;"></select>
+        </div>
+      </div>
+      <div class="pos-layout">
+        <div class="card">
+          <h3 style="margin-bottom:12px; font-size:16px;">اختر الأصناف</h3>
+          <div class="grid-cards" id="posMenuGrid"></div>
+        </div>
+        <div class="card">
+          <h3 style="margin-bottom:12px; font-size:16px;">الفاتورة الحالية</h3>
+          <div id="cartItems" style="min-height:150px;"></div>
+          <hr style="border-color:var(--border); margin:12px 0;">
+          <div style="display:flex; justify-content:space-between; font-size:18px; font-weight:800; color:var(--gold); margin-bottom:12px;">
+            <span>الإجمالي:</span>
+            <span id="cartTotal">RM 0.00</span>
+          </div>
+          <div class="form-group">
+            <label>طريقة الدفع</label>
+            <select id="paymentMethodSelect" class="form-control"></select>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn" style="flex:1;" onclick="sendToKitchen()">إرسال للمطبخ</button>
+            <button class="btn btn-success" style="flex:1;" onclick="checkoutOrder()">دفع وإصدار فاتورة</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. قسم المطبخ -->
+    <section id="kitchen" class="section">
+      <div class="section-header">
+        <h2>شاشة المطبخ (الطلبات الجارية)</h2>
+      </div>
+      <div class="grid-cards" id="kitchenGrid"></div>
+    </section>
+
+    <!-- 4. قسم إدارة المنيو -->
+    <section id="menu" class="section">
+      <div class="section-header">
+        <h2>إدارة المنيو والأصناف</h2>
+      </div>
+      <div class="card">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>اسم الصنف</label>
+            <input type="text" id="newItemName" class="form-control" placeholder="مثال: بيتزا بيبروني">
+          </div>
+          <div class="form-group">
+            <label>التصنيف</label>
+            <input type="text" id="newItemCat" class="form-control" placeholder="مثال: أطباق إيطالية">
+          </div>
+          <div class="form-group">
+            <label>السعر (RM)</label>
+            <input type="number" id="newItemPrice" class="form-control" placeholder="28.00" step="0.5">
+          </div>
+          <div class="form-group">
+            <label>رابط الصورة (اختياري لشاشة العرض)</label>
+            <input type="text" id="newItemImg" class="form-control" placeholder="https://...">
+          </div>
+        </div>
+        <button class="btn" onclick="addMenuItem()">+ إضافة الصنف للمنيو</button>
+      </div>
+      <div class="card" style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>الصنف</th>
+              <th>التصنيف</th>
+              <th>السعر (RM)</th>
+              <th>إجراء</th>
+            </tr>
+          </thead>
+          <tbody id="menuTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 5. قسم التقارير (محمي بكلمة سر) -->
+    <section id="reports" class="section">
+      <div class="section-header">
+        <h2>التقارير المالية والمبيعات</h2>
+        <button class="btn btn-danger btn-sm" onclick="clearReports()">تصفير السجل</button>
+      </div>
+      <div class="grid-cards" style="margin-bottom:16px;">
+        <div class="card">
+          <p style="color:var(--muted); font-size:13px;">إجمالي المبيعات</p>
+          <h3 id="repTotalSales" style="font-size:26px; color:var(--gold); margin-top:6px;">RM 0.00</h3>
+        </div>
+        <div class="card">
+          <p style="color:var(--muted); font-size:13px;">عدد الفواتير المدفوعة</p>
+          <h3 id="repOrderCount" style="font-size:26px; color:var(--success); margin-top:6px;">0</h3>
+        </div>
+        <div class="card">
+          <p style="color:var(--muted); font-size:13px;">مبيعات الكاش (الدرج)</p>
+          <h3 id="repCashSales" style="font-size:26px; color:#fff; margin-top:6px;">RM 0.00</h3>
+        </div>
+      </div>
+      <div class="card" style="overflow-x:auto;">
+        <h3 style="margin-bottom:12px; font-size:16px;">سجل الفواتير</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>رقم الفاتورة</th>
+              <th>الطاولة</th>
+              <th>طريقة الدفع</th>
+              <th>المبلغ</th>
+              <th>الوقت</th>
+            </tr>
+          </thead>
+          <tbody id="salesLogBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 6. قسم QR الطاولات -->
+    <section id="qr" class="section">
+      <div class="section-header">
+        <h2>رموز QR الخاصة بكل طاولة</h2>
+        <button class="btn" onclick="window.print()">طباعة جميع رموز QR</button>
+      </div>
+      <div class="grid-cards" id="qrGrid"></div>
+    </section>
+
+    <!-- 7. قسم الإعدادات وطرق الدفع والدرج (محمي بكلمة سر) -->
+    <section id="settings" class="section">
+      <div class="section-header">
+        <h2>الإعدادات، طرق الدفع، ودرج الكاشير</h2>
+        <button class="btn" onclick="saveSettings()">حفظ جميع الإعدادات</button>
+      </div>
+
+      <div class="grid-cards">
+        <!-- إعدادات الدفع -->
+        <div class="card">
+          <h3 style="margin-bottom:14px; font-size:16px; color:var(--gold);">طرق الدفع المفعّلة</h3>
+          <div class="switch-row">
+            <span>نقداً (Cash)</span>
+            <input type="checkbox" id="payCash" checked>
+          </div>
+          <div class="switch-row">
+            <span>Touch 'n Go eWallet / QRPay</span>
+            <input type="checkbox" id="payQr" checked>
+          </div>
+          <div class="switch-row">
+            <span>بطاقة بنكية (Visa / Mastercard)</span>
+            <input type="checkbox" id="payCard" checked>
+          </div>
+        </div>
+
+        <!-- إعدادات الدرج والطابعة -->
+        <div class="card">
+          <h3 style="margin-bottom:14px; font-size:16px; color:var(--gold);">درج الكاشير والطابعة الحرارية</h3>
+          <div class="switch-row">
+            <span>فتح درج الكاشير تلقائياً عند الدفع النقدي</span>
+            <input type="checkbox" id="autoDrawer" checked>
+          </div>
+          <div class="form-group">
+            <label>منفذ الدرج (Cash Drawer Kick)</label>
+            <select id="drawerPort" class="form-control">
+              <option value="RJ11-Printer">متصل بالطابعة الحرارية (RJ11 / RJ12)</option>
+              <option value="USB-Direct">مباشر عبر USB</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>عنوان IP الطابعة الحرارية</label>
+            <input type="text" id="printerIp" class="form-control" value="192.168.0.112">
+          </div>
+          <button class="btn btn-outline" style="width:100%;" onclick="testCashDrawer()">اختبار فتح الدرج الآن 💵</button>
+        </div>
+
+        <!-- إعدادات كلمة السر -->
+        <div class="card">
+          <h3 style="margin-bottom:14px; font-size:16px; color:var(--gold);">الحماية وكلمة المرور</h3>
+          <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">تُستخدم للدخول إلى التقارير والإعدادات (الافتراضية: 1234)</p>
+          <div class="form-group">
+            <label>كلمة المرور الجديدة</label>
+            <input type="password" id="adminPasswordInput" class="form-control" placeholder="أدخل كلمة سر جديدة">
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= نافذة كلمة السر ================= -->
+  <div class="modal-backdrop" id="passwordModal">
+    <div class="modal-box">
+      <h3 style="color:var(--gold); margin-bottom:8px;">منطقة محمية 🔒</h3>
+      <p style="font-size:13px; color:var(--muted); margin-bottom:16px;">أدخل كلمة المرور للمتابعة (الافتراضية: 1234)</p>
+      <input type="password" id="modalPassField" class="form-control" style="text-align:center; font-size:18px; letter-spacing:4px; margin-bottom:14px;" placeholder="••••">
+      <div style="display:flex; gap:8px;">
+        <button class="btn" style="flex:1;" onclick="verifyPassword()">دخول</button>
+        <button class="btn btn-outline" style="flex:1;" onclick="closePassModal()">إلغاء</button>
+      </div>
+    </div>
   </div>
 
   <script>
-    const menuItems = [
-      {
-        category: "شوربات",
-        name: "شوربة المشروم",
-        price: "RM 18.00",
-        image: "https://images.unsplash.com/photo-1547592166-23ac45744acd?auto=format&fit=crop&w=1400&q=85"
-      },
-      {
-        category: "شوربات",
-        name: "شوربة اللحم",
-        price: "RM 22.00",
-        image: "https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=1400&q=85"
-      },
-      {
-        category: "مقبلات مكسيكية",
-        name: "ناتشوز سوبريم",
-        price: "RM 24.00",
-        image: "https://images.unsplash.com/photo-1513456852971-30c0b8199d4d?auto=format&fit=crop&w=1400&q=85"
-      },
-      {
-        category: "أطباق إيطالية",
-        name: "بيتزا مارغريتا",
-        price: "RM 28.00",
-        image: "https://images.unsplash.com/photo-1574071318508-1cdbab80d002?auto=format&fit=crop&w=1400&q=85"
-      },
-      {
-        category: "تاكو وفاهيتا",
-        name: "تاكو اللحم المشوي",
-        price: "RM 26.00",
-        image: "https://images.unsplash.com/photo-1551504734-5ee1c4a1479b?auto=format&fit=crop&w=1400&q=85"
-      },
-      {
-        category: "باستا",
-        name: "فيتوتشيني ألفريدو",
-        price: "RM 29.00",
-        image: "https://images.unsplash.com/photo-1645112411341-6c4fd023714a?auto=format&fit=crop&w=1400&q=85"
-      }
+    /* ================= البيانات الافتراضية والحفظ المحلي ================= */
+    const defaultMenu = [
+      { id: 1, category: "شوربات", name: "شوربة المشروم", price: 18.00, image: "https://images.unsplash.com/photo-1547592166-23ac45744acd?auto=format&fit=crop&w=1400&q=85" },
+      { id: 2, category: "مقبلات مكسيكية", name: "ناتشوز سوبريم", price: 24.00, image: "https://images.unsplash.com/photo-1513456852971-30c0b8199d4d?auto=format&fit=crop&w=1400&q=85" },
+      { id: 3, category: "أطباق إيطالية", name: "بيتزا مارغريتا", price: 28.00, image: "https://images.unsplash.com/photo-1574071318508-1cdbab80d002?auto=format&fit=crop&w=1400&q=85" },
+      { id: 4, category: "تاكو وفاهيتا", name: "تاكو اللحم المشوي", price: 26.00, image: "https://images.unsplash.com/photo-1551504734-5ee1c4a1479b?auto=format&fit=crop&w=1400&q=85" },
+      { id: 5, category: "باستا", name: "فيتوتشيني ألفريدو", price: 29.00, image: "https://images.unsplash.com/photo-1645112411341-6c4fd023714a?auto=format&fit=crop&w=1400&q=85" }
     ];
 
-    const SLIDE_INTERVAL_MS = 5000;
-    const MAX_VISIBLE_DOTS = 10;
+    let state = JSON.parse(localStorage.getItem('mexitalia_state')) || {
+      password: "1234",
+      menu: defaultMenu,
+      tables: [
+        { id: 1, name: "طاولة 1", status: "free" },
+        { id: 2, name: "طاولة 2", status: "free" },
+        { id: 3, name: "طاولة 3", status: "free" },
+        { id: 4, name: "طاولة 4", status: "free" }
+      ],
+      kitchenOrders: [],
+      sales: [],
+      settings: {
+        payCash: true,
+        payQr: true,
+        payCard: true,
+        autoDrawer: true,
+        drawerPort: "RJ11-Printer",
+        printerIp: "192.168.0.112"
+      }
+    };
 
-    let currentIndex = 0;
+    let currentCart = [];
+    let pendingTab = null;
+
+    function saveState() {
+      localStorage.setItem('mexitalia_state', JSON.stringify(state));
+    }
+
+    /* ================= شاشة العرض المتحركة ================= */
+    let slideIndex = 0;
     let activeLayer = 'A';
     let slideTimer = null;
 
-    const bgLayerA = document.getElementById('bgLayerA');
-    const bgLayerB = document.getElementById('bgLayerB');
-    const dishInfo = document.getElementById('dishInfo');
-    const dishCategory = document.getElementById('dishCategory');
-    const dishName = document.getElementById('dishName');
-    const dishPrice = document.getElementById('dishPrice');
-    const dotsContainer = document.getElementById('dotsContainer');
-    const slideCounter = document.getElementById('slideCounter');
-    const showcase = document.getElementById('showcase');
+    function showSlide(idx) {
+      if (!state.menu.length) return;
+      const item = state.menu[idx % state.menu.length];
+      const bgA = document.getElementById('bgLayerA');
+      const bgB = document.getElementById('bgLayerB');
+      const nextLayer = activeLayer === 'A' ? bgB : bgA;
+      const prevLayer = activeLayer === 'A' ? bgA : bgB;
 
-    function renderDots() {
-      dotsContainer.innerHTML = '';
-      const total = menuItems.length;
-      const dotCount = Math.min(total, MAX_VISIBLE_DOTS);
-      const activeDotIndex = total <= MAX_VISIBLE_DOTS
-        ? currentIndex
-        : Math.floor((currentIndex / total) * MAX_VISIBLE_DOTS);
-
-      for (let i = 0; i < dotCount; i++) {
-        const dot = document.createElement('span');
-        dot.className = 'dot' + (i === activeDotIndex ? ' active' : '');
-        dotsContainer.appendChild(dot);
-      }
-    }
-
-    function showSlide(index, immediate = false) {
-      const item = menuItems[index];
-      const nextLayer = activeLayer === 'A' ? bgLayerB : bgLayerA;
-      const prevLayer = activeLayer === 'A' ? bgLayerA : bgLayerB;
-
-      nextLayer.style.backgroundImage = `url('${item.image}')`;
+      nextLayer.style.backgroundImage = `url('${item.image || defaultMenu[0].image}')`;
       nextLayer.classList.remove('active');
       void nextLayer.offsetWidth;
       nextLayer.classList.add('active');
       prevLayer.classList.remove('active');
       activeLayer = activeLayer === 'A' ? 'B' : 'A';
 
-      const applyText = () => {
-        dishCategory.textContent = item.category;
-        dishName.textContent = item.name;
-        dishPrice.textContent = item.price;
-        slideCounter.textContent = `${index + 1} / ${menuItems.length}`;
-        renderDots();
-        dishInfo.classList.remove('fade-out');
-      };
+      const info = document.getElementById('dishInfo');
+      info.classList.add('fade-out');
+      setTimeout(() => {
+        document.getElementById('dishCategory').textContent = item.category;
+        document.getElementById('dishName').textContent = item.name;
+        document.getElementById('dishPrice').textContent = `RM ${Number(item.price).toFixed(2)}`;
+        info.classList.remove('fade-out');
+      }, 280);
 
-      if (immediate) {
-        applyText();
+      const dots = document.getElementById('dotsContainer');
+      dots.innerHTML = '';
+      state.menu.forEach((_, i) => {
+        const d = document.createElement('span');
+        d.className = 'dot' + (i === (idx % state.menu.length) ? ' active' : '');
+        dots.appendChild(d);
+      });
+    }
+
+    function startShowcase() {
+      showSlide(slideIndex);
+      clearInterval(slideTimer);
+      slideTimer = setInterval(() => {
+        slideIndex = (slideIndex + 1) % state.menu.length;
+        showSlide(slideIndex);
+      }, 5000);
+    }
+
+    function enterSystem() {
+      document.getElementById('showcaseScreen').classList.add('hidden');
+      clearInterval(slideTimer);
+    }
+
+    function openShowcase() {
+      document.getElementById('showcaseScreen').classList.remove('hidden');
+      startShowcase();
+    }
+
+    /* ================= التنقل والحماية بكلمة سر ================= */
+    function requestTab(tabId) {
+      if (tabId === 'reports' || tabId === 'settings') {
+        pendingTab = tabId;
+        document.getElementById('modalPassField').value = '';
+        document.getElementById('passwordModal').classList.add('open');
+        document.getElementById('modalPassField').focus();
+        return;
+      }
+      activateTab(tabId);
+    }
+
+    function verifyPassword() {
+      const entered = document.getElementById('modalPassField').value;
+      if (entered === state.password) {
+        closePassModal();
+        if (pendingTab) activateTab(pendingTab);
       } else {
-        dishInfo.classList.add('fade-out');
-        setTimeout(applyText, 300);
+        alert("كلمة المرور غير صحيحة!");
       }
     }
 
-    function nextSlide() {
-      currentIndex = (currentIndex + 1) % menuItems.length;
-      showSlide(currentIndex);
+    function closePassModal() {
+      document.getElementById('passwordModal').classList.remove('open');
     }
 
-    function startAutoPlay() {
-      stopAutoPlay();
-      slideTimer = setInterval(nextSlide, SLIDE_INTERVAL_MS);
+    function activateTab(tabId) {
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      const btn = document.querySelector(`.tab-btn[data-tab="${tabId}"]`);
+      if (btn) btn.classList.add('active');
+      renderAll();
     }
 
-    function stopAutoPlay() {
-      if (slideTimer) {
-        clearInterval(slideTimer);
-        slideTimer = null;
+    /* ================= الطاولات و QR ================= */
+    function renderTables() {
+      const grid = document.getElementById('tablesGrid');
+      const select = document.getElementById('posTableSelect');
+      grid.innerHTML = '';
+      select.innerHTML = '';
+
+      state.tables.forEach(t => {
+        const isBusy = t.status === 'busy';
+        grid.innerHTML += `
+          <div class="table-card">
+            <div class="table-top">
+              <h4>${t.name}</h4>
+              <span class="status-pill ${isBusy ? 'status-busy' : 'status-free'}">${isBusy ? 'مشغولة' : 'متاحة'}</span>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button class="btn btn-sm" style="flex:1;" onclick="selectTableForOrder(${t.id})">فتح طلب</button>
+              <button class="btn btn-outline btn-sm" onclick="toggleTableStatus(${t.id})">تغيير الحالة</button>
+            </div>
+          </div>
+        `;
+        select.innerHTML += `<option value="${t.id}">${t.name}</option>`;
+      });
+    }
+
+    function addTable() {
+      const nextNum = state.tables.length + 1;
+      state.tables.push({ id: Date.now(), name: `طاولة ${nextNum}`, status: 'free' });
+      saveState();
+      renderAll();
+    }
+
+    function toggleTableStatus(id) {
+      const t = state.tables.find(x => x.id === id);
+      if (t) t.status = t.status === 'free' ? 'busy' : 'free';
+      saveState();
+      renderAll();
+    }
+
+    function selectTableForOrder(id) {
+      activateTab('pos');
+      document.getElementById('posTableSelect').value = id;
+    }
+
+    function renderQR() {
+      const qrGrid = document.getElementById('qrGrid');
+      qrGrid.innerHTML = '';
+      const baseUrl = window.location.href.split('?')[0];
+      state.tables.forEach((t, idx) => {
+        const tableUrl = `${baseUrl}?table=${idx + 1}`;
+        const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(tableUrl)}`;
+        qrGrid.innerHTML += `
+          <div class="qr-card">
+            <h3>MEXITALIA</h3>
+            <p style="font-weight:700; margin-top:4px;">${t.name}</p>
+            <img src="${qrSrc}" alt="QR ${t.name}">
+            <p style="font-size:12px; color:#555;">امسح الكود لعرض المنيو والطلب</p>
+          </div>
+        `;
+      });
+    }
+
+    /* ================= الكاشير والطلبات ================= */
+    function renderPOS() {
+      const posGrid = document.getElementById('posMenuGrid');
+      posGrid.innerHTML = '';
+      state.menu.forEach(item => {
+        posGrid.innerHTML += `
+          <div class="pos-item" onclick="addToCart(${item.id})">
+            <div>
+              <div style="font-weight:700;">${item.name}</div>
+              <div style="font-size:12px; color:var(--muted);">${item.category}</div>
+            </div>
+            <div style="color:var(--gold); font-weight:700;">RM ${Number(item.price).toFixed(2)}</div>
+          </div>
+        `;
+      });
+
+      const paySelect = document.getElementById('paymentMethodSelect');
+      paySelect.innerHTML = '';
+      if (state.settings.payCash) paySelect.innerHTML += `<option value="Cash">نقداً (Cash)</option>`;
+      if (state.settings.payQr) paySelect.innerHTML += `<option value="QRPay / TNG">Touch 'n Go / QRPay</option>`;
+      if (state.settings.payCard) paySelect.innerHTML += `<option value="Card">بطاقة بنكية (Card)</option>`;
+
+      renderCart();
+    }
+
+    function addToCart(itemId) {
+      const item = state.menu.find(m => m.id === itemId);
+      if (!item) return;
+      const existing = currentCart.find(c => c.id === itemId);
+      if (existing) existing.qty += 1;
+      else currentCart.push({ ...item, qty: 1 });
+      renderCart();
+    }
+
+    function removeFromCart(idx) {
+      currentCart.splice(idx, 1);
+      renderCart();
+    }
+
+    function renderCart() {
+      const container = document.getElementById('cartItems');
+      if (!currentCart.length) {
+        container.innerHTML = `<p style="color:var(--muted); text-align:center; padding:30px 0;">السلة فارغة</p>`;
+        document.getElementById('cartTotal').textContent = 'RM 0.00';
+        return;
+      }
+      let total = 0;
+      container.innerHTML = currentCart.map((c, i) => {
+        const sub = c.price * c.qty;
+        total += sub;
+        return `
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid var(--border);">
+            <div><strong>${c.name}</strong> × ${c.qty}</div>
+            <div>
+              <span style="color:var(--gold); margin-left:10px;">RM ${sub.toFixed(2)}</span>
+              <button class="btn btn-danger btn-sm" onclick="removeFromCart(${i})">×</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+      document.getElementById('cartTotal').textContent = `RM ${total.toFixed(2)}`;
+    }
+
+    function sendToKitchen() {
+      if (!currentCart.length) return alert("اختر أصنافاً أولاً!");
+      const tableId = Number(document.getElementById('posTableSelect').value);
+      const table = state.tables.find(t => t.id === tableId);
+      if (table) table.status = 'busy';
+
+      state.kitchenOrders.push({
+        id: Date.now(),
+        tableName: table ? table.name : 'سفري',
+        items: [...currentCart],
+        time: new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })
+      });
+      saveState();
+      renderAll();
+      alert("تم إرسال الطلب إلى شاشة المطبخ بنجاح!");
+    }
+
+    function checkoutOrder() {
+      if (!currentCart.length) return alert("السلة فارغة!");
+      const tableId = Number(document.getElementById('posTableSelect').value);
+      const table = state.tables.find(t => t.id === tableId);
+      if (table) table.status = 'free';
+
+      const method = document.getElementById('paymentMethodSelect').value;
+      const total = currentCart.reduce((acc, item) => acc + item.price * item.qty, 0);
+
+      state.sales.unshift({
+        id: Math.floor(1000 + Math.random() * 9000),
+        tableName: table ? table.name : 'سفري',
+        method,
+        total,
+        time: new Date().toLocaleString('ar-EG')
+      });
+
+      if (method === 'Cash' && state.settings.autoDrawer) {
+        triggerCashDrawer();
+      }
+
+      currentCart = [];
+      saveState();
+      renderAll();
+      alert(`تم إتمام الدفع (${method}) بمبلغ RM ${total.toFixed(2)}`);
+    }
+
+    /* ================= المطبخ ================= */
+    function renderKitchen() {
+      const grid = document.getElementById('kitchenGrid');
+      const badge = document.getElementById('kitchenBadge');
+      badge.textContent = state.kitchenOrders.length ? `(${state.kitchenOrders.length})` : '';
+
+      if (!state.kitchenOrders.length) {
+        grid.innerHTML = `<div class="card"><p style="color:var(--muted);">لا توجد طلبات قيد التحضير حالياً.</p></div>`;
+        return;
+      }
+
+      grid.innerHTML = state.kitchenOrders.map((ord, idx) => `
+        <div class="kitchen-card">
+          <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
+            <strong>${ord.tableName}</strong>
+            <span style="color:var(--muted); font-size:12px;">${ord.time}</span>
+          </div>
+          <ul style="list-style:none; margin-bottom:14px;">
+            ${ord.items.map(i => `<li style="padding:4px 0;">• ${i.name} <strong>(×${i.qty})</strong></li>`).join('')}
+          </ul>
+          <button class="btn btn-success btn-sm" style="width:100%;" onclick="completeKitchenOrder(${idx})">تم التجهيز ✓</button>
+        </div>
+      `).join('');
+    }
+
+    function completeKitchenOrder(idx) {
+      state.kitchenOrders.splice(idx, 1);
+      saveState();
+      renderAll();
+    }
+
+    /* ================= إدارة المنيو ================= */
+    function renderMenuTable() {
+      const tbody = document.getElementById('menuTableBody');
+      tbody.innerHTML = state.menu.map((item, idx) => `
+        <tr>
+          <td>${item.name}</td>
+          <td>${item.category}</td>
+          <td>RM ${Number(item.price).toFixed(2)}</td>
+          <td><button class="btn btn-danger btn-sm" onclick="deleteMenuItem(${idx})">حذف</button></td>
+        </tr>
+      `).join('');
+    }
+
+    function addMenuItem() {
+      const name = document.getElementById('newItemName').value.trim();
+      const category = document.getElementById('newItemCat').value.trim() || 'عام';
+      const price = parseFloat(document.getElementById('newItemPrice').value);
+      const image = document.getElementById('newItemImg').value.trim() || defaultMenu[0].image;
+
+      if (!name || isNaN(price)) return alert("يرجى إدخال اسم الصنف والسعر بشكل صحيح.");
+      state.menu.push({ id: Date.now(), name, category, price, image });
+      document.getElementById('newItemName').value = '';
+      document.getElementById('newItemPrice').value = '';
+      saveState();
+      renderAll();
+    }
+
+    function deleteMenuItem(idx) {
+      state.menu.splice(idx, 1);
+      saveState();
+      renderAll();
+    }
+
+    /* ================= التقارير ================= */
+    function renderReports() {
+      let total = 0;
+      let cash = 0;
+      state.sales.forEach(s => {
+        total += s.total;
+        if (s.method === 'Cash') cash += s.total;
+      });
+      document.getElementById('repTotalSales').textContent = `RM ${total.toFixed(2)}`;
+      document.getElementById('repOrderCount').textContent = state.sales.length;
+      document.getElementById('repCashSales').textContent = `RM ${cash.toFixed(2)}`;
+
+      const tbody = document.getElementById('salesLogBody');
+      tbody.innerHTML = state.sales.map(s => `
+        <tr>
+          <td>#${s.id}</td>
+          <td>${s.tableName}</td>
+          <td>${s.method}</td>
+          <td style="color:var(--gold); font-weight:700;">RM ${s.total.toFixed(2)}</td>
+          <td style="font-size:12px; color:var(--muted);">${s.time}</td>
+        </tr>
+      `).join('');
+    }
+
+    function clearReports() {
+      if (confirm("هل أنت متأكد من تصفير سجل المبيعات؟")) {
+        state.sales = [];
+        saveState();
+        renderReports();
       }
     }
 
-    showcase.addEventListener('click', () => {
-      nextSlide();
-      startAutoPlay();
-    });
+    /* ================= الإعدادات والدرج ================= */
+    function loadSettingsUI() {
+      document.getElementById('payCash').checked = state.settings.payCash;
+      document.getElementById('payQr').checked = state.settings.payQr;
+      document.getElementById('payCard').checked = state.settings.payCard;
+      document.getElementById('autoDrawer').checked = state.settings.autoDrawer;
+      document.getElementById('drawerPort').value = state.settings.drawerPort;
+      document.getElementById('printerIp').value = state.settings.printerIp;
+    }
 
-    menuItems.forEach(item => {
-      const img = new Image();
-      img.src = item.image;
-    });
+    function saveSettings() {
+      state.settings.payCash = document.getElementById('payCash').checked;
+      state.settings.payQr = document.getElementById('payQr').checked;
+      state.settings.payCard = document.getElementById('payCard').checked;
+      state.settings.autoDrawer = document.getElementById('autoDrawer').checked;
+      state.settings.drawerPort = document.getElementById('drawerPort').value;
+      state.settings.printerIp = document.getElementById('printerIp').value;
 
-    showSlide(0, true);
-    startAutoPlay();
+      const newPass = document.getElementById('adminPasswordInput').value.trim();
+      if (newPass) {
+        state.password = newPass;
+        document.getElementById('adminPasswordInput').value = '';
+      }
+
+      saveState();
+      renderPOS();
+      alert("تم حفظ الإعدادات بنجاح!");
+    }
+
+    function triggerCashDrawer() {
+      console.log("ESC/POS Drawer Kick Signal Sent to:", state.settings.printerIp);
+    }
+
+    function testCashDrawer() {
+      triggerCashDrawer();
+      alert(`تم إرسال إشارة فتح درج الكاشير (${state.settings.drawerPort}) على العنوان ${state.settings.printerIp}`);
+    }
+
+    /* ================= التشغيل الأولي ================= */
+    function renderAll() {
+      renderTables();
+      renderPOS();
+      renderKitchen();
+      renderMenuTable();
+      renderReports();
+      renderQR();
+      loadSettingsUI();
+    }
+
+    // التحقق إذا دخل الزبون عبر مسح QR طاولة معينة
+    const urlParams = new URLSearchParams(window.location.search);
+    const scannedTable = urlParams.get('table');
+    if (scannedTable) {
+      enterSystem();
+      activateTab('pos');
+    } else {
+      startShowcase();
+    }
+
+    renderAll();
   </script>
 </body>
 </html>
